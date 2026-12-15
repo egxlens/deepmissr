@@ -364,7 +364,7 @@ function viewStock(sym){
     + (isLive()&&lv&&lv.wt? 'لحظي '+esc(lv.wt) : (p? 'إغلاق '+esc(arDate((p.lastTradeDate||"").slice(0,10))) : ''))
     + '</span></div>'
     + '<div class="grid">'
-    + kv('أعلى / أدنى', p? px(p.high)+' / '+px(p.low) : '—')
+    + kv('المدى اليومي', p? '<span class="n">'+px(p.low)+' – '+px(p.high)+'</span>' : '—')
     + kv('قيمة التداول', p? big(p.value)+' ج' : '—')
     + kv('الكمية', p? big(p.volume) : '—')
     + kv('القيمة السوقية', p&&p.mc? big(p.mc)+' ج' : '—')
