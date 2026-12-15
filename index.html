@@ -307,7 +307,7 @@ function ticker(){
   if(m){
     out.push(['صاعد', String(m.up), 'up']);
     out.push(['هابط', String(m.down), 'down']);
-    out.push(['متوسط الحركة', pct(m.median_chg), cls(m.median_chg)]);
+    out.push(['وسيط الحركة', pct(m.median_chg), cls(m.median_chg)]);
   }
   if(S.drop && S.drop.total) out.push(['تداول الجلسة', big(S.drop.total)+' ج', '']);
   document.getElementById("ticker").innerHTML = out.map(function(t){
@@ -342,11 +342,15 @@ function viewHome(){
   if(m && m.market){
     var tot = m.market.up + m.market.down + m.market.flat;
     var wu = tot? m.market.up/tot*100 : 0, wd = tot? m.market.down/tot*100 : 0, wf = tot? m.market.flat/tot*100 : 0;
+    var snapN = s.EGX_SNAPSHOT_PRICES ? Object.keys(s.EGX_SNAPSHOT_PRICES).length : 0;
+    var medZero = Math.abs(m.market.median_chg||0) < 0.005;
     h += '<div class="breadth">'
       + '<div class="legend" style="justify-content:space-between">'
-      + '<span>'+(si.state==="today"? "السوق النهاردة" : "السوق في جلسة "+esc(arDate(m.date)))+'</span><span style="color:var(--dim)">'+tot+' سهم</span></div>'
+      + '<span>'+(si.state==="today"? "السوق النهاردة" : "السوق في جلسة "+esc(arDate(m.date)))+'</span><span style="color:var(--dim)">'+tot+' سهم في القياس</span></div>'
       + '<div class="bar"><i style="width:'+wd+'%;background:var(--down)"></i><i style="width:'+wf+'%;background:#3a4557"></i><i style="width:'+wu+'%;background:var(--up)"></i></div>'
-      + '<div class="legend"><span><b class="down">'+m.market.down+'</b> هابط</span><span><b>'+m.market.flat+'</b> ثابت</span><span><b class="up">'+m.market.up+'</b> صاعد</span><span style="margin-inline-start:auto">متوسط الحركة <b class="'+cls(m.market.median_chg)+'">'+pct(m.market.median_chg)+'</b></span></div>'
+      + '<div class="legend"><span><b class="down">'+m.market.down+'</b> هابط</span><span><b>'+m.market.flat+'</b> ثابت</span><span><b class="up">'+m.market.up+'</b> صاعد</span><span style="margin-inline-start:auto">وسيط الحركة <b class="'+cls(m.market.median_chg)+'">'+pct(m.market.median_chg)+'</b></span></div>'
+      + (snapN? '<p class="note">اللقطة فيها '+snapN+' سهم. القياس على '+tot+' منهم بس، اللي ليهم تاريخ كفاية للحساب.</p>' : '')
+      + (medZero && m.market.flat? '<p class="note">الوسيط 0.00% لأن '+m.market.flat+' سهم قفلوا على سعر أمس بالظبط، والنص بيقع عليهم.</p>' : '')
       + '</div>';
   }
 
@@ -550,6 +554,11 @@ function viewHow(){
     + '<span class="m">دعم ومقاومة</span><span class="m">متوسط ٢٠ جلسة</span><span class="m">متوسط ٥٠ جلسة</span><span class="m">مستوى فيبوناتشي</span><span class="m">اتجاه</span>'
     + '</div>'
     + '<p class="note">عدد الشروط اللي عدّاها السهم ظاهر على كارت السهم، وتفصيلها جوه صفحته مع الأرقام.</p></div>';
+
+  var mvh=S.movers, snapNh=(S.snap&&S.snap.EGX_SNAPSHOT_PRICES)?Object.keys(S.snap.EGX_SNAPSHOT_PRICES).length:0;
+  if(mvh&&mvh.market){
+    h += '<div class="block"><h3>كارت السوق</h3><p>صاعد وهابط وثابت ووسيط الحركة بيتحسبوا على '+(mvh.market.up+mvh.market.down+mvh.market.flat)+' سهم، اللي ليهم تاريخ كفاية للحساب'+(snapNh? ' من '+snapNh+' سهم في اللقطة':'')+'. الوسيط هو السهم اللي في نص الترتيب: لو كتير قفلوا على سعر أمس بالظبط، بيطلع صفر حتى لو السوق فيه صاعد أكتر من هابط.</p></div>';
+  }
 
   h += '<div class="block"><h3>الأرقام</h3>'
     + '<p>الدخول والوقف والهدف الأول والمكسب مقابل المخاطرة، كلها محسوبة من لقطة الجلسة نفسها. الأرقام بتتغير مع كل جلسة، ومفيش رقم بيتثبت قبل الجلسة.</p></div>';
