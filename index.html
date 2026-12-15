@@ -135,6 +135,10 @@
   .navin a .ic{font-size:15px; line-height:1}
   .navin a.on{color:var(--up)}
   .err{border:1px solid rgba(255,107,107,.35); background:rgba(255,107,107,.07); border-radius:var(--r); padding:14px; font-size:13px; color:#FFD7D7}
+  .snote{border:1px solid var(--line); border-radius:12px; padding:9px 12px; font-size:12px; color:var(--mut);
+    background:rgba(255,255,255,.03); margin:0 0 12px; line-height:1.6}
+  .snote.warn{color:#FFD9A8; border-color:rgba(255,194,75,.35); background:rgba(255,194,75,.08)}
+  .snote.inline{display:inline-block; margin-bottom:10px}
   .btn{display:inline-block; margin-top:10px; border:1px solid var(--line); border-radius:10px; padding:7px 14px;
     font-size:12.5px; background:rgba(255,255,255,.04); cursor:pointer; color:var(--txt)}
   .skel{height:86px; border-radius:var(--r); background:linear-gradient(90deg,#0f141b,#161d27,#0f141b);
@@ -213,6 +217,65 @@ function big(v){ if(v===null||v===undefined||isNaN(v)) return "—";
   return nf(v,0); }
 function arDate(s){ if(!s) return "—"; var p=String(s).split("-"); var m=+p[1], d=+p[2];
   if(!m||!d) return s; return d+" "+MONTHS[m-1]; }
+function pad(n){ return (n<10?"0":"")+n; }
+function cairoNow(){
+  var o={};
+  new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"})
+    .formatToParts(new Date()).forEach(function(p){ o[p.type]=p.value; });
+  return {y:+o.year, m:+o.month, d:+o.day, hh:(+o.hour)%24, mm:+o.minute, wd:o.weekday};
+}
+function dayIdx(y,m,d){ return Math.floor(Date.UTC(y,m-1,d)/86400000); }
+function parseStamp(s){
+  var m=String(s||"").match(/(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+  if(!m) return null;
+  return {y:+m[1], mo:+m[2], d:+m[3], hh:+m[4], mi:+m[5]};
+}
+function tickAgeMin(){
+  var t=parseStamp(S.live && S.live.at); if(!t) return null;
+  var n=cairoNow();
+  return (dayIdx(n.y,n.m,n.d)*1440 + n.hh*60 + n.mm) - (dayIdx(t.y,t.mo,t.d)*1440 + t.hh*60 + t.mi);
+}
+function ageTxt(a){
+  if(a===null||a===undefined) return "";
+  if(a<1) return "دلوقتي";
+  if(a<60) return a+" دقيقة";
+  var hh=Math.floor(a/60), mm=a%60;
+  return hh+" ساعة"+(mm? " و"+mm+" د":"");
+}
+function ageShort(a){
+  if(a===null||a===undefined) return "";
+  if(a<1) return "دلوقتي";
+  if(a<60) return a===1? "قبل دقيقة" : "قبل "+a+" دقيقة";
+  var hh=Math.round(a/60);
+  return hh<=1? "قبل ساعة" : (hh===2? "قبل ساعتين" : "قبل "+hh+" ساعات");
+}
+function tickInfo(){
+  var t=parseStamp(S.live && S.live.at);
+  if(!t) return {has:false, fresh:false, hhmm:"", ageMin:null, ageTxt:""};
+  var age=tickAgeMin();
+  var fresh=!!(S.live && S.live.live) && age!==null && age<=45;
+  return {has:true, fresh:fresh, hhmm:pad(t.hh)+":"+pad(t.mi), ageMin:age, ageTxt:ageTxt(age)};
+}
+function sessionInfo(){
+  var snapD = S.snap ? S.snap.SNIPER_LAST_DATE : null;
+  var n = cairoNow();
+  var today = n.y+"-"+pad(n.m)+"-"+pad(n.d);
+  var trading = n.wd!=="Fri" && n.wd!=="Sat";
+  var afterClose = n.hh>=16;
+  var state = !snapD ? "none" : (snapD===today ? "today" : ((trading && afterClose) ? "late" : "last"));
+  return {date:snapD, today:today, state:state, trading:trading};
+}
+function sessionNote(){
+  var si=sessionInfo(), txt, w=false;
+  if(si.state==="today") txt="الأرقام على جلسة النهاردة "+arDate(si.date)+".";
+  else if(si.state==="late"){ txt="لسه بنعرض جلسة "+arDate(si.date)+". جلسة النهاردة "+arDate(si.today)+" ما نزلتش لسه."; w=true; }
+  else if(si.state==="last") txt="آخر جلسة مقفولة: "+arDate(si.date)+".";
+  else txt="مفيش بيانات جلسة متاحة دلوقتي.";
+  return '<div class="snote'+(w?" warn":" inline")+'">'+esc(txt)+'</div>';
+}
+function reasonText(s){
+  return lat(s||"").replace(/جلسة النهاردة/g, "جلسة "+arDate(sessionInfo().date));
+}
 function cls(v){ return v>0?"up":(v<0?"down":""); }function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
 function lat(s){ return String(s==null?"":s).replace(/[\u0660-\u0669]/g,function(d){ return String(d.charCodeAt(0)-0x0660); }); }
 
@@ -233,11 +296,9 @@ function findTouch(sym){ var t=(S.snap&&S.snap.TOUCH&&S.snap.TOUCH.t)||null; ret
 
 /* ---------- shared bits ---------- */
 function sessionPill(){
-  var open = S.drop && S.drop.market === "open";
-  var at = (S.live && S.live.at) ? S.live.at.slice(11) : "";
-  if(open) return '<span class="pill"><i class="dot"></i>الجلسة مفتوحة · ' + esc(at) + '</span>';
-  var d = S.snap ? S.snap.SNIPER_LAST_DATE : "";
-  return '<span class="pill"><i class="dot off"></i>الجلسة مقفولة · لقطة ' + esc(arDate(d)) + '</span>';
+  var si=sessionInfo(), t=tickInfo();
+  if(t.fresh) return '<span class="pill"><i class="dot"></i>مفتوحة · آخر سعر '+esc(t.hhmm)+'</span>';
+  return '<span class="pill"><i class="dot off"></i>مقفولة · أرقام جلسة '+esc(arDate(si.date))+'</span>';
 }
 
 function ticker(){
@@ -248,7 +309,7 @@ function ticker(){
     out.push(['هابط', String(m.down), 'down']);
     out.push(['متوسط الحركة', pct(m.median_chg), cls(m.median_chg)]);
   }
-  if(S.drop && S.drop.total) out.push(['تداول اليوم', big(S.drop.total)+' ج', '']);
+  if(S.drop && S.drop.total) out.push(['تداول الجلسة', big(S.drop.total)+' ج', '']);
   document.getElementById("ticker").innerHTML = out.map(function(t){
     return '<div class="tk"><span class="k">'+esc(t[0])+'</span><span class="v '+t[2]+'">'+t[1]+'</span></div>';
   }).join("");
@@ -266,7 +327,7 @@ function card(p){
     + '<span class="price">'+px(p.close)+'</span>'
     + (ch===null?'':'<span class="chg '+cls(ch)+'">'+pct(ch)+'</span>')
     + '</div>'
-    + '<div class="why">'+esc(lat(p.reason||""))+'</div>'
+    + '<div class="why">'+esc(reasonText(p.reason))+'</div>'
     + '<div class="meta"><span class="'+condCls+'">'+condTxt+'</span>'
     + '<span class="m">'+(BUCKET[p.bucket]||p.bucket)+'</span>'
     + '<span class="m">'+r[0]+'</span>'
@@ -276,21 +337,21 @@ function card(p){
 
 /* ---------- home ---------- */
 function viewHome(){
-  var s = S.snap, m = S.movers;
-  var h = '';
+  var s = S.snap, m = S.movers, si = sessionInfo();
+  var h = sessionNote();
   if(m && m.market){
     var tot = m.market.up + m.market.down + m.market.flat;
     var wu = tot? m.market.up/tot*100 : 0, wd = tot? m.market.down/tot*100 : 0, wf = tot? m.market.flat/tot*100 : 0;
     h += '<div class="breadth">'
       + '<div class="legend" style="justify-content:space-between">'
-      + '<span>السوق النهاردة</span><span style="color:var(--dim)">'+esc(arDate(m.date))+' · '+tot+' سهم</span></div>'
+      + '<span>'+(si.state==="today"? "السوق النهاردة" : "السوق في جلسة "+esc(arDate(m.date)))+'</span><span style="color:var(--dim)">'+tot+' سهم</span></div>'
       + '<div class="bar"><i style="width:'+wd+'%;background:var(--down)"></i><i style="width:'+wf+'%;background:#3a4557"></i><i style="width:'+wu+'%;background:var(--up)"></i></div>'
       + '<div class="legend"><span><b class="down">'+m.market.down+'</b> هابط</span><span><b>'+m.market.flat+'</b> ثابت</span><span><b class="up">'+m.market.up+'</b> صاعد</span><span style="margin-inline-start:auto">متوسط الحركة <b class="'+cls(m.market.median_chg)+'">'+pct(m.market.median_chg)+'</b></span></div>'
       + '</div>';
   }
 
   var picks = (s.SNIPER_PICKS||[]).slice();
-  h += '<h2 class="sec">محتاج انتباهك النهاردة <span class="n">'+picks.length+' سهم</span></h2>';
+  h += '<h2 class="sec">'+(si.state==="today"? "محتاج انتباهك النهاردة" : "أسهم جلسة "+esc(arDate(s.SNIPER_LAST_DATE)))+' <span class="n">'+picks.length+' سهم</span></h2>';
   h += '<p class="sub">الأسهم اللي عدّت شروط القياس على بيانات جلسة '+esc(arDate(s.SNIPER_LAST_DATE))+'. اضغط على أي سهم تشوف ليه ظهر وأنهي شروط عدّاها.</p>';
   h += '<div class="chips">'
     + '<span class="chip'+(filter==="all"?" on":"")+'" data-f="all">الكل</span>'
@@ -306,7 +367,7 @@ function viewHome(){
   h += shown.length ? shown.map(card).join("") : '<p class="sub">مفيش أسهم في التصنيف ده النهاردة.</p>';
 
   if(m && (m.risers||m.fallers)){
-    h += '<h2 class="sec">الأكثر حركة <span class="n">عن عادته</span></h2>';
+    h += '<h2 class="sec">الأكثر حركة <span class="n">جلسة '+esc(arDate(m.date))+'</span></h2>';
     h += '<p class="sub">حركة السعر مقابل متوسط حجم تداوله في العشرين جلسة اللي فاتوا.</p>';
     h += '<div class="block">';
     (m.risers||[]).slice(0,5).forEach(function(r){
@@ -345,8 +406,9 @@ function rowMover(sym, chg, volx, dir){
 /* ---------- stock ---------- */
 function viewStock(sym){
   var p = priceRow(sym), pick = findPick(sym), lv = liveRow(sym);
-  var ch = chgOf(sym), h = '';
+  var ch = chgOf(sym), ti = tickInfo(), h = '';
   h += '<a class="back" href="#/">→ رجوع للقايمة</a>';
+  h += sessionNote();
 
   var ar = p && p.nameA ? p.nameA : (pick ? pick.name : "");
   var en = p && p.name ? p.name : (pick ? pick.name : "");
@@ -358,10 +420,12 @@ function viewStock(sym){
     + (sh===true?'<span class="m ok">شريعة</span>':(sh===false?'<span class="m hi">مش شرعي</span>':''))
     + '</div>'
     + '<div class="ar">'+esc(ar)+'</div><div class="en">'+esc(en)+'</div>'
-    + '<div class="big"><span class="p">'+px(lv&&lv.p?lv.p:(p?p.closePrice:null))+'</span>'
+    + '<div class="big"><span class="p">'+px(ti.fresh&&lv?lv.p:(p?p.closePrice:(lv?lv.p:null)))+'</span>'
     + (ch===null?'':'<span class="chg '+cls(ch)+'">'+pct(ch)+'</span>')
-    + '<span style="margin-inline-start:auto;font-size:11px;color:var(--dim)">'
-    + (isLive()&&lv&&lv.wt? 'لحظي '+esc(lv.wt) : (p? 'إغلاق '+esc(arDate((p.lastTradeDate||"").slice(0,10))) : ''))
+    + '<span style="margin-inline-start:auto;font-size:11px;color:var(--dim);text-align:left">'
+    + (ti.fresh? 'لحظي '+esc(ti.hhmm)
+        : (ti.has? 'آخر سعر '+esc(ti.hhmm)+' · '+esc(ageShort(ti.ageMin))
+          : (p? 'إغلاق '+esc(arDate((p.lastTradeDate||"").slice(0,10))) : '')))
     + '</span></div>'
     + '<div class="grid">'
     + kv('المدى اليومي', p? '<span class="n">'+px(p.low)+' – '+px(p.high)+'</span>' : '—')
@@ -371,7 +435,7 @@ function viewStock(sym){
     + '</div></div>';
 
   if(pick){
-    h += '<div class="block"><h3>ليه ظهر</h3><p>'+esc(lat(pick.reason))+'</p></div>';
+    h += '<div class="block"><h3>ليه ظهر</h3><p>'+esc(reasonText(pick.reason))+'</p></div>';
 
     var cl = pick.cl || {n:0,t:[],lo:0,hi:0,d:0};
     h += '<div class="block"><h3>الشروط اللي عدّاها</h3>';
@@ -386,7 +450,7 @@ function viewStock(sym){
     }
     var tc = findTouch(sym);
     if(tc && tc.n){
-      h += '<p class="note">الدعم اتلمس '+tc.n+' مرات في آخر ٦ شهور'+(tc.today?' — والنهاردة كمان':'')+'.</p>';
+      h += '<p class="note">الدعم اتلمس '+tc.n+' مرات في آخر 6 شهور'+(tc.today? ' — وآخرها جلسة '+esc(arDate(sessionInfo().date)) : '')+'.</p>';
     }
     h += '</div>';
 
@@ -428,6 +492,7 @@ function viewLog(){
   var stp = closed.filter(function(x){return x.st==="stp";}).length;
 
   h += '<h2 class="sec">السجل العلني</h2>';
+  h += sessionNote();
   h += '<p class="sub">كل فكرة بتتسجل يوم ما تظهر، وبتتقفل بنتيجتها: وصلت الهدف أو ضربت الوقف. مفيش صف محذوف.</p>';
   h += '<div class="tiles">'
     + '<div class="tile"><div class="v">'+closed.length+'</div><div class="k">فكرة مقفولة</div></div>'
