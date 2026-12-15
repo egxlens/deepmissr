@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080B">
+<title>DEEPMISSR — اللي اتحرك، وليه</title>
+<meta name="description" content="كل جلسة، الأسهم اللي عدّت شروط القياس، وليه ظهرت، والشروط اللي عدّاها. أرقام من جلسة البورصة المصرية، وسجل علني بالنتايج.">
+<meta property="og:title" content="DEEPMISSR — اللي اتحرك، وليه">
+<meta property="og:description" content="كل جلسة، الأسهم اللي عدّت شروط القياس، وليه ظهرت، والشروط اللي عدّاها.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#07080B; --panel:#0E1218; --panel2:#131A23; --line:rgba(255,255,255,.08);
+    --txt:#E9EEF4; --mut:#8C97A8; --dim:#5F6B7D;
+    --up:#35E0A1; --down:#FF6B6B; --amber:#FFC24B; --violet:#A78BFA;
+    --r:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgba(167,139,250,.16), transparent 60%),
+      radial-gradient(90% 50% at 90% 0%, rgba(53,224,161,.10), transparent 55%),
+      var(--bg);
+    color:var(--txt);
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,Arial,sans-serif;
+    font-size:15px; line-height:1.65; min-height:100vh;
+    font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit; text-decoration:none}
+  .wrap{max-width:600px; margin:0 auto; padding:0 14px 96px}
+  /* header */
+  .top{position:sticky; top:0; z-index:20; backdrop-filter:blur(14px);
+    background:linear-gradient(180deg, rgba(7,8,11,.94), rgba(7,8,11,.72) 70%, rgba(7,8,11,0));
+    padding:12px 0 8px}
+  .topin{max-width:600px; margin:0 auto; padding:0 14px; display:flex; align-items:center; gap:10px}
+  .mark{font-weight:800; letter-spacing:.16em; font-size:15px; color:#fff; direction:ltr}
+  .mark b{color:var(--up)}
+  .tag{font-size:11.5px; color:var(--dim); margin-inline-start:auto; text-align:left}
+  .pill{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--mut);
+    border:1px solid var(--line); border-radius:999px; padding:3px 9px; background:rgba(255,255,255,.03)}
+  .dot{width:6px; height:6px; border-radius:50%; background:var(--up); box-shadow:0 0 8px var(--up)}
+  .dot.off{background:var(--dim); box-shadow:none}
+  /* ticker */
+  .ticker{display:grid; grid-template-columns:repeat(4,1fr); gap:7px; padding:8px 14px 12px; max-width:600px; margin:0 auto}
+  .tk{border:1px solid var(--line); border-radius:12px; padding:7px 9px; overflow:hidden;
+    background:linear-gradient(180deg,var(--panel2),var(--panel))}
+  .tk .v{white-space:nowrap}
+  .tk .k{font-size:10.5px; color:var(--dim); display:block; margin-bottom:1px}
+  .tk .v{font-size:14px; font-weight:700}
+  .up{color:var(--up)} .down{color:var(--down)} .amb{color:var(--amber)}
+  .n{direction:ltr; unicode-bidi:isolate; display:inline-block}
+  /* sections */
+  h2.sec{font-size:16.5px; margin:22px 0 4px; font-weight:800; display:flex; align-items:baseline; gap:8px}
+  h2.sec .n{font-size:12px; color:var(--dim); font-weight:600}
+  p.sub{margin:0 0 12px; color:var(--mut); font-size:12.5px}
+  /* breadth */
+  .breadth{border:1px solid var(--line); border-radius:var(--r); padding:13px 14px;
+    background:linear-gradient(180deg,var(--panel2),var(--panel)); box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04)}
+  .bar{display:flex; height:9px; border-radius:99px; overflow:hidden; background:#1b2230; margin:10px 0 8px}
+  .bar i{display:block; height:100%}
+  .legend{display:flex; gap:14px; font-size:12px; color:var(--mut)}
+  .legend b{color:var(--txt)}
+  /* chips */
+  .chips{display:flex; gap:7px; overflow-x:auto; padding:2px 0 12px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto; font-size:12.5px; padding:6px 12px; border-radius:999px; border:1px solid var(--line);
+    color:var(--mut); background:rgba(255,255,255,.02); cursor:pointer}
+  .chip.on{color:#07100C; background:var(--up); border-color:transparent; font-weight:700}
+  /* cards */
+  .card{display:block; border:1px solid var(--line); border-radius:var(--r); padding:13px 14px; margin-bottom:10px;
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    box-shadow:0 10px 26px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.045)}
+  .card:active{transform:scale(.995)}
+  .crow{display:flex; align-items:center; gap:9px}
+  .code{font-weight:800; letter-spacing:.06em; font-size:15px; direction:ltr}
+  .nm{font-size:12.5px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0}
+  .price{font-weight:800; font-size:15px; margin-inline-start:auto}
+  .chg{font-size:12.5px; font-weight:700; padding:2px 7px; border-radius:8px; background:rgba(255,255,255,.05)}
+  .why{margin:9px 0 10px; font-size:13px; color:#C8D2E0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .meta{display:flex; flex-wrap:wrap; gap:6px}
+  .m{font-size:11px; color:var(--mut); border:1px solid var(--line); border-radius:8px; padding:2px 7px; background:rgba(255,255,255,.02)}
+  .m.ok{color:var(--up); border-color:rgba(53,224,161,.35); background:rgba(53,224,161,.08)}
+  .m.hi{color:var(--down); border-color:rgba(255,107,107,.3); background:rgba(255,107,107,.07)}
+  .m.mid{color:var(--amber); border-color:rgba(255,194,75,.3); background:rgba(255,194,75,.07)}
+  /* stock page */
+  .back{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--mut); margin:6px 0 10px}
+  .hero{border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:12px;
+    background:
+      radial-gradient(90% 120% at 100% 0%, rgba(167,139,250,.16), transparent 60%),
+      linear-gradient(180deg,var(--panel2),var(--panel));
+    box-shadow:0 16px 40px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.05)}
+  .hero .code{font-size:21px}
+  .herohead{display:flex;align-items:center;gap:8px}
+  .herochips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .hero .ar{font-size:14px; margin-top:2px}
+  .hero .en{font-size:11.5px; color:var(--dim); direction:ltr; text-align:right}
+  .big{display:flex; align-items:flex-end; gap:10px; margin-top:14px}
+  .big .p{font-size:30px; font-weight:800; line-height:1}
+  .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:14px}
+  .kv{border:1px solid var(--line); border-radius:12px; padding:8px 10px; background:rgba(255,255,255,.02)}
+  .kv .k{font-size:10.5px; color:var(--dim)}
+  .kv .v{font-size:13.5px; font-weight:700}
+  .block{border:1px solid var(--line); border-radius:var(--r); padding:14px; margin-bottom:12px;
+    background:linear-gradient(180deg,var(--panel2),var(--panel))}
+  .block h3{margin:0 0 8px; font-size:14px; font-weight:800}
+  .block p{margin:0; font-size:13.5px; color:#CBD5E1}
+  .plan{display:flex; align-items:center; gap:8px; margin-top:10px}
+  .plan .seg{flex:1; text-align:center}
+  .plan .seg .k{font-size:10.5px; color:var(--dim)}
+  .plan .seg .v{font-size:14px; font-weight:800}
+  .plan .sep{width:1px; height:26px; background:var(--line)}
+  .note{font-size:11.5px; color:var(--dim); margin-top:10px; line-height:1.6}
+  /* log */
+  .tiles{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px}
+  .tile{border:1px solid var(--line); border-radius:14px; padding:10px; text-align:center;
+    background:linear-gradient(180deg,var(--panel2),var(--panel))}
+  .tile .v{font-size:19px; font-weight:800}
+  .tile .k{font-size:10.5px; color:var(--dim)}
+  .row{display:flex; align-items:center; gap:9px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.055)}
+  .row:last-child{border-bottom:0}
+  .row .code{font-size:13.5px}
+  .row .d{font-size:11px; color:var(--dim); margin-inline-start:auto; white-space:nowrap}
+  .tagres{font-size:11px; padding:2px 7px; border-radius:7px; font-weight:700}
+  .tagres.t{color:var(--up); background:rgba(53,224,161,.1)}
+  .tagres.s{color:var(--down); background:rgba(255,107,107,.1)}
+  /* nav */
+  nav{position:fixed; bottom:0; left:0; right:0; z-index:30;
+    background:linear-gradient(0deg, rgba(7,8,11,.98), rgba(7,8,11,.86));
+    border-top:1px solid var(--line); padding:7px 0 calc(7px + env(safe-area-inset-bottom))}
+  .navin{max-width:600px; margin:0 auto; display:flex; justify-content:space-around}
+  .navin a{font-size:11.5px; color:var(--dim); display:flex; flex-direction:column; align-items:center; gap:2px; padding:3px 14px}
+  .navin a .ic{font-size:15px; line-height:1}
+  .navin a.on{color:var(--up)}
+  .err{border:1px solid rgba(255,107,107,.35); background:rgba(255,107,107,.07); border-radius:var(--r); padding:14px; font-size:13px; color:#FFD7D7}
+  .btn{display:inline-block; margin-top:10px; border:1px solid var(--line); border-radius:10px; padding:7px 14px;
+    font-size:12.5px; background:rgba(255,255,255,.04); cursor:pointer; color:var(--txt)}
+  .skel{height:86px; border-radius:var(--r); background:linear-gradient(90deg,#0f141b,#161d27,#0f141b);
+    background-size:200% 100%; animation:sh 1.2s infinite; margin-bottom:10px}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .foot{margin-top:26px; padding-top:14px; border-top:1px solid var(--line); font-size:11px; color:var(--dim); line-height:1.8}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <div class="mark">DEEP<b>MISSR</b></div>
+    <div class="tag" id="sesstag"></div>
+  </div>
+</header>
+<div id="ticker" class="ticker"></div>
+<main class="wrap" id="app">
+  <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+</main>
+<nav><div class="navin">
+  <a href="#/" data-nav="home"><span class="ic">◧</span>النهاردة</a>
+  <a href="#/log" data-nav="log"><span class="ic">▤</span>السجل</a>
+  <a href="#/how" data-nav="how"><span class="ic">؟</span>الطريقة</a>
+</div></nav>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- feed ---------- */
+var FEED = "https://egxlens.github.io/app/";
+var FILES = ["snap.json","movers_today.json","live.json","drop.json","hits.json","sharia.json","engine.json"];
+var S = {ready:false, failed:false, snap:null, movers:null, live:null, drop:null, hits:null, sharia:null, engine:null};
+var filter = "all";
+var logMore = false;
+
+function getJSON(name){
+  var url = FEED + name + "?v=" + Date.now();
+  var ctl = ("AbortController" in window) ? new AbortController() : null;
+  var t = ctl ? setTimeout(function(){ctl.abort();}, 12000) : null;
+  return fetch(url, ctl ? {signal: ctl.signal, cache:"no-store"} : {cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error(name+" "+r.status); return r.json(); })
+    .then(function(j){ if(t) clearTimeout(t); return j; })
+    .catch(function(e){ if(t) clearTimeout(t); throw e; });
+}
+
+function loadAll(){
+  return Promise.all(FILES.map(function(f){
+    return getJSON(f).then(function(j){ return [f,j]; }).catch(function(){ return [f,null]; });
+  })).then(function(pairs){
+    pairs.forEach(function(p){
+      var f = p[0], j = p[1];
+      if(f==="snap.json") S.snap=j;
+      else if(f==="movers_today.json") S.movers=j;
+      else if(f==="live.json") S.live=j;
+      else if(f==="drop.json") S.drop=j;
+      else if(f==="hits.json") S.hits=j;
+      else if(f==="sharia.json") S.sharia=j;
+      else if(f==="engine.json") S.engine=j;
+    });
+    S.ready = !!(S.snap && S.snap.SNIPER_PICKS);
+    S.failed = !S.ready;
+  });
+}
+
+/* ---------- format ---------- */
+var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function nf(v,d){ if(v===null||v===undefined||isNaN(v)) return "—";
+  return new Intl.NumberFormat("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}).format(v); }
+function px(v){ if(v===null||v===undefined||isNaN(v)) return "—"; return nf(v, Math.abs(v)<2?3:2); }
+function pct(v){ if(v===null||v===undefined||isNaN(v)) return "—"; return '<span class="n">'+(v>0?"+":"")+nf(v,2)+"%</span>"; }
+function big(v){ if(v===null||v===undefined||isNaN(v)) return "—";
+  if(Math.abs(v)>=1e9) return nf(v/1e9,2)+" مليار";
+  if(Math.abs(v)>=1e6) return nf(v/1e6,1)+" مليون";
+  if(Math.abs(v)>=1e3) return nf(v/1e3,0)+" ألف";
+  return nf(v,0); }
+function arDate(s){ if(!s) return "—"; var p=String(s).split("-"); var m=+p[1], d=+p[2];
+  if(!m||!d) return s; return d+" "+MONTHS[m-1]; }
+function cls(v){ return v>0?"up":(v<0?"down":""); }function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function lat(s){ return String(s==null?"":s).replace(/[\u0660-\u0669]/g,function(d){ return String(d.charCodeAt(0)-0x0660); }); }
+
+var RISK = {low:["مخاطرة منخفضة","ok"], mid:["مخاطرة متوسطة","mid"], high:["مخاطرة عالية","hi"]};
+var BUCKET = {spec:"مضاربة", swing:"متوسط الأجل", inv:"استثمار"};
+var COND = {"دعم/مقاومة":"دعم ومقاومة","متوسط ٢٠":"متوسط ٢٠ جلسة","متوسط ٥٠":"متوسط ٥٠ جلسة",
+            "فيبوناتشي":"مستوى فيبوناتشي","ترند":"اتجاه"};
+
+function priceRow(sym){ return (S.snap && S.snap.EGX_SNAPSHOT_PRICES) ? S.snap.EGX_SNAPSHOT_PRICES[sym] : null; }
+function liveRow(sym){ if(!S.live || !S.live.prices) return null; return S.live.prices[sym+".CA"] || null; }
+function isLive(){ return !!(S.live && S.live.live); }
+function nameAr(sym){ var p=priceRow(sym); return p && p.nameA ? p.nameA : ""; }
+function chgOf(sym){ var p=priceRow(sym); if(!p||!p.prevClose) return null; return (p.closePrice-p.prevClose)/p.prevClose*100; }
+function inSharia(sym){ if(!S.sharia || !S.sharia.list) return null;
+  for(var i=0;i<S.sharia.list.length;i++){ if(S.sharia.list[i].s===sym) return true; } return false; }
+function findPick(sym){ var ps=(S.snap&&S.snap.SNIPER_PICKS)||[]; for(var i=0;i<ps.length;i++){ if(ps[i].sym===sym) return ps[i]; } return null; }
+function findTouch(sym){ var t=(S.snap&&S.snap.TOUCH&&S.snap.TOUCH.t)||null; return t?t[sym]:null; }
+
+/* ---------- shared bits ---------- */
+function sessionPill(){
+  var open = S.drop && S.drop.market === "open";
+  var at = (S.live && S.live.at) ? S.live.at.slice(11) : "";
+  if(open) return '<span class="pill"><i class="dot"></i>الجلسة مفتوحة · ' + esc(at) + '</span>';
+  var d = S.snap ? S.snap.SNIPER_LAST_DATE : "";
+  return '<span class="pill"><i class="dot off"></i>الجلسة مقفولة · لقطة ' + esc(arDate(d)) + '</span>';
+}
+
+function ticker(){
+  var out = [];
+  var m = S.movers && S.movers.market;
+  if(m){
+    out.push(['صاعد', String(m.up), 'up']);
+    out.push(['هابط', String(m.down), 'down']);
+    out.push(['متوسط الحركة', pct(m.median_chg), cls(m.median_chg)]);
+  }
+  if(S.drop && S.drop.total) out.push(['تداول اليوم', big(S.drop.total)+' ج', '']);
+  document.getElementById("ticker").innerHTML = out.map(function(t){
+    return '<div class="tk"><span class="k">'+esc(t[0])+'</span><span class="v '+t[2]+'">'+t[1]+'</span></div>';
+  }).join("");
+  document.getElementById("sesstag").innerHTML = sessionPill();
+}
+
+function card(p){
+  var p2 = priceRow(p.sym), ch = chgOf(p.sym), r = RISK[p.risk] || ["",""];
+  var condTxt = p.cl && p.cl.n ? (p.cl.n===1?"عدّى شرط واحد":(p.cl.n===2?"عدّى شرطين":"عدّى "+p.cl.n+" شروط")) : "مفيش شرط مكتمل";
+  var condCls = p.cl && p.cl.n ? "m ok" : "m";
+  var nAr = nameAr(p.sym);
+  return '<a class="card" href="#/s/'+esc(p.sym)+'">'
+    + '<div class="crow"><span class="code">'+esc(p.sym)+'</span>'
+    + '<span class="nm">'+esc(nAr || p.name)+'</span>'
+    + '<span class="price">'+px(p.close)+'</span>'
+    + (ch===null?'':'<span class="chg '+cls(ch)+'">'+pct(ch)+'</span>')
+    + '</div>'
+    + '<div class="why">'+esc(lat(p.reason||""))+'</div>'
+    + '<div class="meta"><span class="'+condCls+'">'+condTxt+'</span>'
+    + '<span class="m">'+(BUCKET[p.bucket]||p.bucket)+'</span>'
+    + '<span class="m">'+r[0]+'</span>'
+    + '<span class="m">وقف '+px(p.stop)+' · هدف '+px(p.t1)+'</span></div>'
+    + '</a>';
+}
+
+/* ---------- home ---------- */
+function viewHome(){
+  var s = S.snap, m = S.movers;
+  var h = '';
+  if(m && m.market){
+    var tot = m.market.up + m.market.down + m.market.flat;
+    var wu = tot? m.market.up/tot*100 : 0, wd = tot? m.market.down/tot*100 : 0, wf = tot? m.market.flat/tot*100 : 0;
+    h += '<div class="breadth">'
+      + '<div class="legend" style="justify-content:space-between">'
+      + '<span>السوق النهاردة</span><span style="color:var(--dim)">'+esc(arDate(m.date))+' · '+tot+' سهم</span></div>'
+      + '<div class="bar"><i style="width:'+wd+'%;background:var(--down)"></i><i style="width:'+wf+'%;background:#3a4557"></i><i style="width:'+wu+'%;background:var(--up)"></i></div>'
+      + '<div class="legend"><span><b class="down">'+m.market.down+'</b> هابط</span><span><b>'+m.market.flat+'</b> ثابت</span><span><b class="up">'+m.market.up+'</b> صاعد</span><span style="margin-inline-start:auto">متوسط الحركة <b class="'+cls(m.market.median_chg)+'">'+pct(m.market.median_chg)+'</b></span></div>'
+      + '</div>';
+  }
+
+  var picks = (s.SNIPER_PICKS||[]).slice();
+  h += '<h2 class="sec">محتاج انتباهك النهاردة <span class="n">'+picks.length+' سهم</span></h2>';
+  h += '<p class="sub">الأسهم اللي عدّت شروط القياس على بيانات جلسة '+esc(arDate(s.SNIPER_LAST_DATE))+'. اضغط على أي سهم تشوف ليه ظهر وأنهي شروط عدّاها.</p>';
+  h += '<div class="chips">'
+    + '<span class="chip'+(filter==="all"?" on":"")+'" data-f="all">الكل</span>'
+    + '<span class="chip'+(filter==="spec"?" on":"")+'" data-f="spec">مضاربة</span>'
+    + '<span class="chip'+(filter==="swing"?" on":"")+'" data-f="swing">متوسط الأجل</span>'
+    + '<span class="chip'+(filter==="low"?" on":"")+'" data-f="low">مخاطرة أقل</span>'
+    + '</div>';
+  var shown = picks.filter(function(p){
+    if(filter==="all") return true;
+    if(filter==="low") return p.risk==="low";
+    return p.bucket===filter;
+  });
+  h += shown.length ? shown.map(card).join("") : '<p class="sub">مفيش أسهم في التصنيف ده النهاردة.</p>';
+
+  if(m && (m.risers||m.fallers)){
+    h += '<h2 class="sec">الأكثر حركة <span class="n">عن عادته</span></h2>';
+    h += '<p class="sub">حركة السعر مقابل متوسط حجم تداوله في العشرين جلسة اللي فاتوا.</p>';
+    h += '<div class="block">';
+    (m.risers||[]).slice(0,5).forEach(function(r){
+      h += rowMover(r.sym, r.chg, r.vol_x, "up");
+    });
+    (m.fallers||[]).slice(0,5).forEach(function(r){
+      h += rowMover(r.sym, r.chg, r.vol_x, "down");
+    });
+    h += '</div>';
+  }
+
+  if(s.LEADERS && s.LEADERS.sectors){
+    h += '<h2 class="sec">الأسهم القيادية <span class="n">'+s.LEADERS.stocks+' سهم</span></h2>';
+    h += '<p class="sub">أكبر الشركات في كل قطاع، مع قيمة تداولها.</p>';
+    s.LEADERS.sectors.slice(0,4).forEach(function(sec){
+      h += '<div class="block" style="margin-bottom:10px"><h3>'+esc(sec.name)+' <span style="color:var(--dim);font-weight:600;font-size:11.5px">'+sec.n+' سهم</span></h3>';
+      (sec.top||[]).slice(0,3).forEach(function(st){
+        h += '<a class="row" href="#/s/'+esc(st.sym)+'"><span class="code">'+esc(st.sym)+'</span>'
+          + '<span class="nm">'+esc(st.name)+'</span>'
+          + '<span class="d">'+nf(st.mcap_bn,1)+' مليار</span></a>';
+      });
+      h += '</div>';
+    });
+  }
+  return h;
+}
+
+function rowMover(sym, chg, volx, dir){
+  var nAr = nameAr(sym);
+  return '<a class="row" href="#/s/'+esc(sym)+'"><span class="code">'+esc(sym)+'</span>'
+    + '<span class="nm">'+esc(nAr)+'</span>'
+    + (volx? '<span class="d">حجم ×'+nf(volx,1)+'</span>':'')
+    + '<span class="tagres '+(chg>=0?"t":"s")+'">'+pct(chg)+'</span></a>';
+}
+
+/* ---------- stock ---------- */
+function viewStock(sym){
+  var p = priceRow(sym), pick = findPick(sym), lv = liveRow(sym);
+  var ch = chgOf(sym), h = '';
+  h += '<a class="back" href="#/">→ رجوع للقايمة</a>';
+
+  var ar = p && p.nameA ? p.nameA : (pick ? pick.name : "");
+  var en = p && p.name ? p.name : (pick ? pick.name : "");
+  var sh = inSharia(sym);
+
+  h += '<div class="hero">'
+    + '<div class="herohead"><div class="code">'+esc(sym)+'</div>'
+    + (p&&p.sectorA?'<span class="m">'+esc(p.sectorA)+'</span>':'')
+    + (sh===true?'<span class="m ok">شريعة</span>':(sh===false?'<span class="m hi">مش شرعي</span>':''))
+    + '</div>'
+    + '<div class="ar">'+esc(ar)+'</div><div class="en">'+esc(en)+'</div>'
+    + '<div class="big"><span class="p">'+px(lv&&lv.p?lv.p:(p?p.closePrice:null))+'</span>'
+    + (ch===null?'':'<span class="chg '+cls(ch)+'">'+pct(ch)+'</span>')
+    + '<span style="margin-inline-start:auto;font-size:11px;color:var(--dim)">'
+    + (isLive()&&lv&&lv.wt? 'لحظي '+esc(lv.wt) : (p? 'إغلاق '+esc(arDate((p.lastTradeDate||"").slice(0,10))) : ''))
+    + '</span></div>'
+    + '<div class="grid">'
+    + kv('أعلى / أدنى', p? px(p.high)+' / '+px(p.low) : '—')
+    + kv('قيمة التداول', p? big(p.value)+' ج' : '—')
+    + kv('الكمية', p? big(p.volume) : '—')
+    + kv('القيمة السوقية', p&&p.mc? big(p.mc)+' ج' : '—')
+    + '</div></div>';
+
+  if(pick){
+    h += '<div class="block"><h3>ليه ظهر</h3><p>'+esc(lat(pick.reason))+'</p></div>';
+
+    var cl = pick.cl || {n:0,t:[],lo:0,hi:0,d:0};
+    h += '<div class="block"><h3>الشروط اللي عدّاها</h3>';
+    if(cl.n){
+      h += '<div class="meta" style="margin-bottom:8px">';
+      (cl.t||[]).forEach(function(t){ h += '<span class="m ok">'+esc(COND[t]||t)+'</span>'; });
+      h += '</div>';
+      h += '<p style="font-size:12.5px;color:var(--mut)">النطاق المقاس '+px(cl.lo)+' – '+px(cl.hi)
+        + (cl.d? ' · أقرب مستوى على بعد '+nf(cl.d,1)+'%':'')+'</p>';
+    } else {
+      h += '<p style="font-size:13px;color:var(--mut)">مفيش شرط مكتمل على السهم ده في الجلسة دي. موجود في القايمة بترشيح ضعيف، والأرقام تحت هي المقاسة على الجلسة.</p>';
+    }
+    var tc = findTouch(sym);
+    if(tc && tc.n){
+      h += '<p class="note">الدعم اتلمس '+tc.n+' مرات في آخر ٦ شهور'+(tc.today?' — والنهاردة كمان':'')+'.</p>';
+    }
+    h += '</div>';
+
+    h += '<div class="block"><h3>أرقام الجلسة</h3>'
+      + '<div class="plan">'
+      + '<div class="seg"><div class="k">دخول</div><div class="v">'+px(pick.entry)+'</div></div>'
+      + '<div class="sep"></div>'
+      + '<div class="seg"><div class="k">وقف</div><div class="v down">'+px(pick.stop)+'</div></div>'
+      + '<div class="sep"></div>'
+      + '<div class="seg"><div class="k">هدف أول</div><div class="v up">'+px(pick.t1)+'</div></div>'
+      + '<div class="sep"></div>'
+      + '<div class="seg"><div class="k">المكسب للمخاطرة</div><div class="v">'+nf(pick.rr,2)+'</div></div>'
+      + '</div>'
+      + '<div class="grid" style="margin-top:12px">'
+      + kv('المدة المتوقعة', esc(lat(pick.duration||'—')))
+      + kv('تقلب السهم', pick.atrPct? nf(pick.atrPct,1)+'%':'—')
+      + '</div>'
+      + '<p class="note">الأرقام دي مقاسة على لقطة الإغلاق، وبتتغير مع كل جلسة. مش توصية، ومفيش أي نصيحة شراء أو بيع هنا.</p>'
+      + '</div>';
+  } else {
+    h += '<div class="block"><h3>مش في قايمة النهاردة</h3><p>السهم ده مش من الأسهم اللي عدّت شروط القياس في جلسة '
+      + esc(arDate(S.snap.SNIPER_LAST_DATE))+'. الأرقام فوق من نفس اللقطة.</p></div>';
+  }
+  return h;
+}
+function kv(k,v){ return '<div class="kv"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div></div>'; }
+
+/* ---------- log ---------- */
+function viewLog(){
+  var h = '', tr = (S.snap && S.snap.TRADES) ? S.snap.TRADES : null;
+  var closed = [], open = [];
+  if(tr && tr.o){
+    Object.keys(tr.o).forEach(function(s){ var v=tr.o[s]; closed.push({sym:s, d:v.d, e:v.e, s:v.s, t1:v.t1, st:v.st, cd:v.cd, b:v.b}); });
+  }
+  if(tr && tr.a){
+    Object.keys(tr.a).forEach(function(s){ var v=tr.a[s]; open.push({sym:s, d:v.d, e:v.e, s:v.s, t1:v.t1, b:v.b}); });
+  }
+  var tgt = closed.filter(function(x){return x.st==="tgt";}).length;
+  var stp = closed.filter(function(x){return x.st==="stp";}).length;
+
+  h += '<h2 class="sec">السجل العلني</h2>';
+  h += '<p class="sub">كل فكرة بتتسجل يوم ما تظهر، وبتتقفل بنتيجتها: وصلت الهدف أو ضربت الوقف. مفيش صف محذوف.</p>';
+  h += '<div class="tiles">'
+    + '<div class="tile"><div class="v">'+closed.length+'</div><div class="k">فكرة مقفولة</div></div>'
+    + '<div class="tile"><div class="v up">'+tgt+'</div><div class="k">وصلت الهدف</div></div>'
+    + '<div class="tile"><div class="v down">'+stp+'</div><div class="k">ضربت الوقف</div></div>'
+    + '</div>';
+
+  h += '<div class="block"><h3>أفكار لسه شغالة <span style="color:var(--dim);font-size:11.5px">'+open.length+'</span></h3>';
+  if(!open.length) h += '<p style="color:var(--mut);font-size:13px">مفيش.</p>';
+  open.sort(function(a,b){ return (b.d||"").localeCompare(a.d||""); }).forEach(function(x){
+    h += '<a class="row" href="#/s/'+esc(x.sym)+'"><span class="code">'+esc(x.sym)+'</span>'
+      + '<span class="nm">'+esc(nameAr(x.sym))+'</span>'
+      + '<span class="d">'+esc(arDate(x.d))+'</span>'
+      + '<span class="tagres t" style="background:rgba(255,255,255,.05);color:var(--mut)">مفتوحة</span></a>';
+  });
+  h += '</div>';
+
+  if(S.hits && S.hits.hits && S.hits.hits.length){
+    h += '<div class="block"><h3>أفكار اتحركت في أول جلساتها <span style="color:var(--dim);font-size:11.5px">'+S.hits.hits.length+'</span></h3>';
+    S.hits.hits.slice(0,8).forEach(function(x){
+      var mv = (x.entry && x.high)? (x.high-x.entry)/x.entry*100 : null;
+      h += '<a class="row" href="#/s/'+esc(x.sym)+'"><span class="code">'+esc(x.sym)+'</span>'
+        + '<span class="nm">من '+px(x.entry)+' لـ '+px(x.high)+'</span>'
+        + '<span class="d">'+esc(arDate(x.ideaDate))+' → '+esc(arDate(x.hitDate))+'</span>'
+        + '<span class="tagres t">'+pct(mv)+'</span></a>';
+    });
+    h += '</div>';
+  }
+
+  h += '<div class="block"><h3>آخر اللي اتقفل <span style="color:var(--dim);font-size:11.5px">'+closed.length+'</span></h3>';
+  closed.sort(function(a,b){ return (b.cd||"").localeCompare(a.cd||""); });
+  closed.slice(0, logMore?80:10).forEach(function(x){
+    var ok = x.st==="tgt";
+    h += '<a class="row" href="#/s/'+esc(x.sym)+'"><span class="code">'+esc(x.sym)+'</span>'
+      + '<span class="nm">دخول '+px(x.e)+'</span>'
+      + '<span class="d">'+esc(arDate(x.cd))+'</span>'
+      + '<span class="tagres '+(ok?"t":"s")+'">'+(ok?"هدف":"وقف")+'</span></a>';
+  });
+  if(!logMore) h += '<div class="btn" id="more">اعرض السجل كامل ('+closed.length+' صف)</div>';
+  h += '</div>';
+  h += '<p class="note">السجل بيتحدّث لوحده بعد كل جلسة مع تحديث الأرقام.</p>';
+  return h;
+}
+
+/* ---------- how ---------- */
+function viewHow(){
+  var s = S.snap, e = S.engine;
+  var h = '';
+  h += '<h2 class="sec">طريقة القراءة</h2>';
+  h += '<p class="sub">الموقع ده بيقرأ جلسة البورصة المصرية كل يوم وبيطلّع الأسهم اللي عدّت شروط قياس محددة، وبيقول لكل سهم ليه ظهر.</p>';
+
+  h += '<div class="block"><h3>الشروط اللي بنقيسها</h3>'
+    + '<p>كل سهم في القايمة بيعدّي شروط من دول، وكل شرط ليه رقم مقاس على الجلسة:</p>'
+    + '<div class="meta" style="margin-top:10px">'
+    + '<span class="m">دعم ومقاومة</span><span class="m">متوسط ٢٠ جلسة</span><span class="m">متوسط ٥٠ جلسة</span><span class="m">مستوى فيبوناتشي</span><span class="m">اتجاه</span>'
+    + '</div>'
+    + '<p class="note">عدد الشروط اللي عدّاها السهم ظاهر على كارت السهم، وتفصيلها جوه صفحته مع الأرقام.</p></div>';
+
+  h += '<div class="block"><h3>الأرقام</h3>'
+    + '<p>الدخول والوقف والهدف الأول والمكسب مقابل المخاطرة، كلها محسوبة من لقطة الجلسة نفسها. الأرقام بتتغير مع كل جلسة، ومفيش رقم بيتثبت قبل الجلسة.</p></div>';
+
+  if(e){
+    h += '<div class="block"><h3>حالة السوق</h3>'
+      + '<p>حالة السوق دلوقتي: <b>'+esc(e.state)+'</b>'
+      + (e.events && e.events.length ? ' · أقرب حدث: '+esc(e.events[e.events.length-1].label)+' في '+esc(arDate(e.events[e.events.length-1].date)) : '')
+      + '</p></div>';
+  }
+
+  h += '<div class="block"><h3>الأرقام منين</h3>'
+    + '<p>أسعار وتداول من لقطة البورصة المصرية بعد كل جلسة، والأسعار اللحظية بتتأخر حوالي ١٥ دقيقة عن السوق. قائمة الشرعية من قائمة بوبيان كابيتال.</p>'
+    + '<p class="note">لقطة البيانات: '+esc(s? arDate(s.SNIPER_LAST_DATE):'—')+(s&&s.SNIPER_AT? ' · '+esc(s.SNIPER_AT):'')+'</p></div>';
+
+  h += '<div class="block"><h3>مهم</h3>'
+    + '<p>ده قياس شروط وأرقام، مش توصية شراء أو بيع، ومفيش أي وعد بمكسب. القرار قرارك، والخسارة مسؤوليتك.</p></div>';
+  return h;
+}
+
+/* ---------- router ---------- */
+function setNav(route){
+  document.querySelectorAll("nav a").forEach(function(a){
+    var k = a.getAttribute("data-nav");
+    var on = (route==="home"&&k==="home")||(route==="log"&&k==="log")||(route==="how"&&k==="how");
+    a.className = on ? "on" : "";
+  });
+}
+
+function render(){
+  var hash = location.hash || "#/";
+  var app = document.getElementById("app");
+  if(!S.ready){
+    app.innerHTML = S.failed
+      ? '<div class="err">مش قادر أجيب بيانات الجلسة دلوقتي.<div class="btn" id="retry">جرّب تاني</div></div>'
+      : '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+    var r = document.getElementById("retry");
+    if(r) r.onclick = function(){ boot(); };
+    return;
+  }
+  var m, h;
+  if((m = hash.match(/^#\/s\/([A-Z0-9_]+)$/i))){
+    h = viewStock(m[1].toUpperCase()); setNav("stock");
+  } else if(hash === "#/log"){
+    h = viewLog(); setNav("log");
+  } else if(hash === "#/how"){
+    h = viewHow(); setNav("how");
+  } else {
+    h = viewHome(); setNav("home");
+  }
+  app.innerHTML = h;
+  window.scrollTo(0,0);
+}
+
+document.addEventListener("click", function(ev){
+  var c = ev.target.closest ? ev.target.closest(".chip") : null;
+  if(c){ filter = c.getAttribute("data-f"); render(); return; }
+  var m = ev.target.closest ? ev.target.closest("#more") : null;
+  if(m){ logMore = true; render(); }
+});
+window.addEventListener("hashchange", render);
+
+function boot(){
+  S.failed = false; S.ready = false; render();
+  loadAll().then(function(){
+    ticker(); render();
+  });
+}
+boot();
+})();
+</script>
+</body>
+</html>
