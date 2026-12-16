@@ -144,8 +144,18 @@
   .chart-frames button[aria-pressed=true]{border-color:var(--amber);color:var(--amber);font-weight:800}
   .chart-frames button:disabled{opacity:.55}
   .chart-frame-note{color:#B6C6DD;text-align:center;font-size:11px;margin:0 0 3px}
-  .chart-viewport.is-compact .chart-frames{order:-2}
-  .chart-viewport.is-compact .chart-frame-note{order:-1}
+  .chart-viewport.is-compact .chart-frames{order:-4}
+  .chart-viewport.is-compact .chart-frame-note{order:-3}
+  .chart-viewport.is-compact .chart-mode{order:-2}
+  .chart-viewport.is-compact .chart-mode-note{order:-1}
+  .chart-mode{display:flex;align-items:center;gap:8px;min-height:34px;color:#B6C6DD;font-size:13px;font-weight:700;width:max-content;max-width:100%;cursor:pointer}
+  .chart-mode input{appearance:none;width:34px;height:19px;border:1px solid #8092AC;border-radius:999px;background:#1D2E45;margin:0;position:relative;flex:none;cursor:pointer}
+  .chart-mode input::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#B6C6DD}
+  .chart-mode input:checked{background:#263951;border-color:#79BFFF}
+  .chart-mode input:checked::after{left:17px;background:#79BFFF}
+  .chart-mode input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .chart-mode-note{font-size:12px;color:#A9C6E9;margin:0 0 3px}
+  .chart-viewport .chart-layers[hidden],.chart-mode-note[hidden]{display:none}
   .chart-range{text-align:center;font-size:12px;color:#B6C6DD;margin:2px 0 10px}
   .chart-nav{display:flex;direction:ltr;gap:6px;justify-content:center}
   .chart-nav button{min-height:42px;min-width:42px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:4px 9px;font:inherit;font-size:13px}
@@ -540,10 +550,40 @@ function chartData(b){
     resistance:fib.filter(function(x){return x.p>close;}), ma20:sma(20),ma50:sma(50)};
 }
 
-var chartChoices=Object.create(null);
+function chartAuto(closed,row,data,tf){
+  var n=closed.length, last=n-1, on={}, reason='مفيش إشارة واضحة على الفريم ده.', setup=null;
+  if(last<0)return {on:on,reason:reason,setup:setup};
+  var close=closed[last][4];
+  var pctNear=function(price){return Number.isFinite(price)&&price>0&&Math.abs(price-close)/price<=.02;};
+  if(tf==='daily' && row.d===closed[last][0] && (row.st==='broke'||row.st==='broke_confirmed') && Number.isFinite(row.lvl)){
+    var bi=closed.findIndex(function(c){return c[0]===row.bd;}), ci=closed.findIndex(function(c){return c[0]===row.cd;});
+    var confirmed=row.st==='broke_confirmed';
+    if(bi>=0 && (confirmed ? ci===bi+1 && closed.slice(ci).every(function(c){return c[4]>=row.lvl;}) : bi===last))
+      setup={bi:bi,ci:confirmed?ci:-1,breakout:row.lvl};
+  }else if(tf!=='daily' && data.bi>=0 && (data.bi===last || data.ci===last)){
+    setup={bi:data.bi,ci:data.ci,breakout:data.breakout};
+  }
+  if(setup){
+    on.events=on.targets=on.sr=true;
+    reason=setup.ci>=0?'الاختراق اتأكد: دي المستويات المرتبطة بيه.':'اختراق لسه مستني تأكيد: دي المستويات المرتبطة بيه.';
+  }else{
+    on.sr=pctNear(row.s)||pctNear(row.r);
+    on.fibS=data.support.some(function(f){return pctNear(f.p);});
+    on.fibR=data.resistance.some(function(f){return pctNear(f.p);});
+    if(on.sr||on.fibS||on.fibR)reason='الإغلاق على بُعد ٢٪ أو أقل من المستويات الظاهرة.';
+    else if(data.rsi[last]!=null && (data.rsi[last]>=70||data.rsi[last]<=30)){
+      on.rsi=true;reason='RSI '+(data.rsi[last]>=70?'عند ٧٠ أو أعلى.':'عند ٣٠ أو أقل.');
+    }else if(data.ma20[last]!=null&&data.ma50[last]!=null&&close<data.ma20[last]&&close>data.ma50[last]){
+      on.ma=true;reason='الإغلاق تحت متوسط ٢٠ وفوق متوسط ٥٠.';
+    }
+  }
+  return {on:on,reason:reason,setup:setup,near:pctNear};
+}
+var chartChoices=Object.create(null), chartAutoMode=true;
+try{chartAutoMode=localStorage.getItem('deepmissr.chart.layers')!=='manual';}catch(_){}
 function drawChart(el){
   var sym=el.getAttribute('data-sym'), dailyRow=symRow(sym), full=el.hasAttribute('data-full'), row;
-  var enabled=chartChoices[sym]||(chartChoices[sym]={sr:true,events:true,targets:true});
+  var manual=chartChoices[sym]||(chartChoices[sym]={sr:true,events:true,targets:true});
   var layers=[['sr','دعوم ومقاومة','#F3C34E','دعوم/مقاومة'], ['events','الاختراق والتأكيد','#79BFFF','اختراق'],
     ['targets','الوقف والأهداف','#8CE3BF','وقف وأهداف'], ['fibS','فيبوناتشي دعوم','#CFA8FF','فيبو دعم'],
     ['fibR','فيبوناتشي مقاومة','#FFA8DC','فيبو مقاومة'], ['ma','متوسطات','#75DCFF','متوسطات'],
@@ -551,7 +591,7 @@ function drawChart(el){
   fetch('bars/'+encodeURIComponent(sym)+'.json?v='+Date.now())
     .then(function(r){if(!r.ok) throw new Error('no bars');return r.json();})
     .then(function(d){
-      var base=d.bars||[], b=[],total=0,done=0,data,start=0,count=0,frame=0,lastW=0,minCount=1, tf=chartFrame;
+      var base=d.bars||[], b=[],total=0,done=0,data,start=0,count=0,frame=0,lastW=0,minCount=1, tf=chartFrame, pick;
       if(base.length<10){el.innerHTML='<p class="note">مفيش شموع كفاية للسهم ده في المصدر.</p>';return;}
       if(!dailyRow||d.session!==dailyRow.d||base[base.length-1][0]!==dailyRow.d)dailyRow={};
       function selectFrame(next){
@@ -559,13 +599,16 @@ function drawChart(el){
         try{localStorage.setItem('deepmissr.chart.frame',next);}catch(_){}
         var g=frameBars(base,tf);b=g.b;done=g.complete;total=b.length;
         var closed=b.slice(0,done);data=chartData(closed);row=tf==='daily'?dailyRow:frameLevels(closed);
+        pick=chartAuto(closed,row,data,tf);
         start=0;count=total;minCount=Math.min(tf==='daily'?10:tf==='weekly'?4:2,total);
       }
       selectFrame(tf);
       el.innerHTML='<div class="chart-viewport"><div class="chart-frames" aria-label="الإطار الزمني">'
         +Object.keys(CHART_FRAMES).map(function(k){return '<button type="button" data-timeframe="'+k+'" aria-pressed="'+(k===tf)+'">'+CHART_FRAMES[k][0]+'</button>';}).join('')
-        +'<button type="button" disabled title="المصدر الحالي مفيهوش شموع الساعة">ساعة · غير متاح</button></div>'
-        +'<p class="chart-frame-note">الساعة غير متاحة في المصدر الحالي</p>'
+        +'<button type="button" disabled title="فريم الساعة لسه غير مفعّل">ساعة · غير متاح</button></div>'
+        +'<p class="chart-frame-note">فريم الساعة لسه غير مفعّل</p>'
+        +'<label class="chart-mode"><input type="checkbox" role="switch" data-auto'+(chartAutoMode?' checked':'')+'>تلقائي</label>'
+        +'<p class="chart-mode-note" aria-live="polite"></p>'
         +'<div class="chart-plot" tabindex="0" aria-label="شارت الشموع: الأسهم يمين وشمال للتحريك، زائد وناقص للتكبير والتصغير"></div>'
         +'<div class="chart-range" aria-live="off"></div>'
         +'<div class="chart-nav" aria-label="تحريك وتكبير الشارت">'
@@ -573,7 +616,7 @@ function drawChart(el){
         +'<button type="button" data-move="in" aria-label="تكبير">+</button><button type="button" data-move="out" aria-label="تصغير">−</button>'
         +'<button type="button" data-move="reset">كل الشموع</button></div>'
         +'<div class="chart-layers" role="group" aria-label="طبقات الشارت">'+layers.map(function(t){
-          return '<label class="chart-chip" style="--accent:'+t[2]+'"><input type="checkbox" data-layer="'+t[0]+'" aria-label="'+t[1]+'"'+(enabled[t[0]]?' checked':'')+'><span>'+t[3]+'</span></label>';}).join('')+'</div>'
+          return '<label class="chart-chip" style="--accent:'+t[2]+'"><input type="checkbox" data-layer="'+t[0]+'" aria-label="'+t[1]+'"'+(manual[t[0]]?' checked':'')+'><span>'+t[3]+'</span></label>';}).join('')+'</div>'
         +'<div class="chart-compact-note">أسماء المستويات وأرقامها</div><div class="chart-legend"></div></div>';
       var shell=el.querySelector('.chart-viewport'), plot=el.querySelector('.chart-plot'), range=el.querySelector('.chart-range'), legend=el.querySelector('.chart-legend');
       var vv=window.visualViewport;
@@ -607,7 +650,12 @@ function drawChart(el){
         else viewport(start+Math.max(1,count*.24)*(what==='back'?-1:1),count);
       }
       el.addEventListener('change',function(ev){var input=ev.target;
-        if(input.matches('input[data-layer]')){enabled[input.dataset.layer]=input.checked;queue();}
+        if(input.matches('[data-auto]')){
+          chartAutoMode=input.checked;
+          try{localStorage.setItem('deepmissr.chart.layers',chartAutoMode?'auto':'manual');}catch(_){}
+          queue();return;
+        }
+        if(input.matches('input[data-layer]')){manual[input.dataset.layer]=input.checked;queue();}
       });
       el.addEventListener('click',function(ev){
         var btn=ev.target.closest('button');if(!btn || !el.contains(btn))return;
@@ -658,6 +706,12 @@ function drawChart(el){
       }
       function paint(){
         fit();
+        var enabled=chartAutoMode?pick.on:manual;
+        var event=chartAutoMode?(pick.setup||{bi:-1,ci:-1,breakout:null}):data;
+        var modeNote=el.querySelector('.chart-mode-note');
+        el.querySelector('.chart-layers').hidden=chartAutoMode;
+        modeNote.hidden=!chartAutoMode;
+        if(modeNote.textContent!==pick.reason)modeNote.textContent=pick.reason;
         var a=Math.round(start), n=cap(Math.round(count),minCount,total-a), z=a+n-1;
         var visible=b.slice(a,z+1), gxy=geometry(), w=gxy.w;
         var rsiPts=enabled.rsi?data.rsi.slice(a,z+1):[], rsiOn=rsiPts.some(Number.isFinite);
@@ -668,10 +722,13 @@ function drawChart(el){
         var lo=Math.min.apply(null,visible.map(function(c){return c[3];})), hi=Math.max.apply(null,visible.map(function(c){return c[2];}));
         var lines=[], curves=[], missing=[], notes=[];
         function add(layer,p,n,c){if(Number.isFinite(p)&&p>0)lines.push({layer:layer,p:p,n:n,c:c});}
-        if(enabled.fibS)data.support.forEach(function(f){add('fibS',f.p,'دعم فيبو '+f.k,'#CFA8FF');});
-        if(enabled.fibR)data.resistance.forEach(function(f){add('fibR',f.p,'مقاومة فيبو '+f.k,'#FFA8DC');});
-        if(enabled.sr){add('sr',row.s,'دعم','#F5C64E');add('sr',row.r,'مقاومة','#F5C64E');}
-        if(enabled.events)add('events',data.breakout,'اختراق','#79BFFF');
+        if(enabled.fibS)data.support.forEach(function(f){if(chartAutoMode&&!pick.near(f.p))return;add('fibS',f.p,'دعم فيبو '+f.k,'#CFA8FF');});
+        if(enabled.fibR)data.resistance.forEach(function(f){if(chartAutoMode&&!pick.near(f.p))return;add('fibR',f.p,'مقاومة فيبو '+f.k,'#FFA8DC');});
+        if(enabled.sr){
+          if(!chartAutoMode||pick.setup||pick.near(row.s))add('sr',row.s,'دعم','#F5C64E');
+          if(!chartAutoMode||pick.setup||pick.near(row.r))add('sr',row.r,'مقاومة','#F5C64E');
+        }
+        if(enabled.events)add('events',event.breakout,'اختراق','#79BFFF');
         if(enabled.targets){add('targets',row.stop,'وقف','#FF8B96');add('targets',row.near,'هدف قريب','#4AE0A7');add('targets',row.far,'هدف بعيد','#7FE4BB');add('targets',row.spec,'هدف مضاربي','#9CA2FF');}
         if(enabled.ma){
           [[20,data.ma20,'#75DCFF'],[50,data.ma50,'#F1AE7E']].forEach(function(t){
@@ -684,7 +741,7 @@ function drawChart(el){
         layers.forEach(function(t){
           if(!enabled[t[0]])return;
           if(t[0]==='rsi'){if(!rsiOn)notes.push(done<15?'مؤشر RSI محتاج ١٥ إغلاق على الفريم ده.':'مؤشر RSI غير متاح في النطاق الظاهر.');return;}
-          if(t[0]==='events' && done>=21 && data.bi<0){notes.push('مفيش اختراق مطابق على الفريم ده.');return;}
+          if(t[0]==='events' && done>=21 && event.bi<0){notes.push('مفيش اختراق مطابق على الفريم ده.');return;}
           if(t[0]==='ma' && done>=20){if(done<50)notes.push('متوسط ٥٠ محتاج ٥٠ شمعة مقفولة على الفريم ده.');return;}
           if(t[0]==='ma' ? !curves.length : !lines.some(function(l){return l.layer===t[0];}))missing.push(t[1]);
         });
@@ -713,7 +770,7 @@ function drawChart(el){
         });
         var marks=[];
         if(enabled.events){
-          [[data.bi,'١','#79BFFF'],[data.ci,'٢','#46DAA8']].forEach(function(m){
+          [[event.bi,'١','#79BFFF'],[event.ci,'٢','#46DAA8']].forEach(function(m){
             if(m[0]<a||m[0]>z)return;
             var xx=x(m[0]), yy=Math.max(top+8,y(b[m[0]][2])-11);
             if(marks.length && Math.hypot(xx-marks[0].x,yy-marks[0].y)<17)yy=marks[0].y+17<=bottom?marks[0].y+17:marks[0].y-17;
@@ -753,7 +810,7 @@ function drawChart(el){
         el.querySelector('[data-move=back]').disabled=start<=.01;
         el.querySelector('[data-move=forward]').disabled=start+count>=total-.01;
         legend.innerHTML=lines.concat(curves,rsiLabel?[rsiLabel]:[]).map(function(l){return '<span class="chart-key"><i style="--accent:'+l.c+'"></i>'+'<span class="label">'+esc(l.n)+'</span> <b class="n">'+px(l.p)+'</b>'+((l.layer && shown.indexOf(l)<0)?' <small>خارج النطاق</small>':'')+'</span>';}).join('')
-          +(enabled.events && data.bi>=0?'<span class="chart-key">① '+esc(arDate(b[data.bi][0]))+(data.ci>=0?' · ② '+esc(arDate(b[data.ci][0])):'')+'</span>':'')
+          +(enabled.events && event.bi>=0?'<span class="chart-key">① '+esc(arDate(b[event.bi][0]))+(event.ci>=0?' · ② '+esc(arDate(b[event.ci][0])):'')+'</span>':'')
           +(missing.length?'<p class="note chart-data-missing">مفيش مستويات أو بيانات كفاية على الفريم ده: '+esc(missing.join('، '))+'</p>':'')
           +(notes.length?'<p class="note">'+esc(notes.join(' '))+'</p>':'');
       }
