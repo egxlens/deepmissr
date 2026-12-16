@@ -17,6 +17,9 @@
     --r:18px;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  /* Nothing in the page is wider than the viewport; clipping the axis keeps a
+     stray fixed box from turning the whole page into a sideways scroll at high zoom. */
+  html,body{overflow-x:hidden; max-width:100%}
   html,body{margin:0; padding:0}
   body{
     background:
