@@ -1198,7 +1198,17 @@ function viewHome(){
 
 
 /* ---------- stock ---------- */
+function knownSym(sym){
+  return !!(priceRow(sym) || findPick(sym) || (S.setups&&S.setups.symbols&&S.setups.symbols[sym]) || (S.levels&&S.levels.symbols&&S.levels.symbols[sym]));
+}
+function notFound(sym){
+  return '<a class="back" href="#/">→ رجوع للقايمة</a>'
+    +'<div class="block"><h3>مفيش سهم بالكود ده</h3>'
+    +'<p class="note">الكود <b class="code">'+esc(sym)+'</b> مش موجود في جلسة '+esc(arDate(sessionInfo().date))+' ومفيش له مستويات محسوبة. راجع الكود، أو ارجع للقايمة.</p>'
+    +'<p><a class="open-chart" href="#/">كل الأسهم</a></p></div>';
+}
 function viewStock(sym){
+  if(!knownSym(sym)) return notFound(sym);
   var p = priceRow(sym), pick = findPick(sym), lv = liveRow(sym);
   var ti = tickInfo(), h = '';
   var quoted = !!(lv && Number.isFinite(lv.p) && (ti.fresh || !p));
@@ -1289,6 +1299,7 @@ function lvRow(label, val, kind, hint, calc, missingTxt){
 }
 
 function viewFullChart(sym){
+  if(!knownSym(sym)) return notFound(sym);
   return '<div class="chart-full-head"><a class="back" href="#/s/'+esc(sym)+'">→ رجوع للسهم</a><h2>شارت <span class="code">'+esc(sym)+'</span></h2></div>'
     +'<div class="block chart-full-block"><div class="chart" data-full data-sym="'+esc(sym)+'"></div>'
     +'<p class="note">اسحب لتتصفح، وكبّر بإصبعين.</p></div>';
