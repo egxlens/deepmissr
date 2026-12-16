@@ -25,15 +25,19 @@ jobs:
           python-version: '3.11'
       - name: Recompute the two computed levels
         run: python tools/levels.py
-      - name: Commit if the session or the numbers changed
+      - name: Commit only when the session or a number changed
         run: |
           set -e
-          if git diff --quiet -- levels.json; then
-            echo "levels.json unchanged"
+          # "generated" changes on every run, so compare the file without it
+          git show HEAD:levels.json \
+            | python -c "import json,sys;d=json.load(sys.stdin);d.pop('generated',None);print(json.dumps(d,sort_keys=True))" > /tmp/old.json
+          python -c "import json;d=json.load(open('levels.json'));d.pop('generated',None);print(json.dumps(d,sort_keys=True))" > /tmp/new.json
+          if diff -q /tmp/old.json /tmp/new.json > /dev/null; then
+            echo "levels.json unchanged apart from the timestamp"
             exit 0
           fi
           git config user.name "levels-bot"
           git config user.email "actions@users.noreply.github.com"
           git add levels.json
-          git commit -m "levels: refresh"
+          git commit -m "levels: refresh for $(python -c "import json;print(json.load(open('levels.json'))['session'])")"
           git push
