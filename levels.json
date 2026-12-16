@@ -1,12 +1,12 @@
 {
  "errors": {},
- "generated": "2026-12-16T00:48:05Z",
+ "generated": "2026-12-16T08:39:05Z",
  "method": "swing highs 2/2 over 126 sessions + 21-session classic pivot; far = next resistance above t1; spec = first resistance at least 2% above far, else the 1y high, else none",
  "session": "2026-12-15",
  "source": "yahoo chart SYM.CA 1y daily, last bar replaced by the exchange snapshot row",
  "symbols": {
   "AMIA": {
-   "bars": 243,
+   "bars": 242,
    "entry": 14.83,
    "far": 16.56,
    "far_src": "resistance",
@@ -32,7 +32,7 @@
    "t1_match": true
   },
   "GDWA": {
-   "bars": 243,
+   "bars": 242,
    "entry": 0.493,
    "far": 0.558,
    "far_src": "resistance",
@@ -58,7 +58,7 @@
    "t1_match": true
   },
   "HDBK": {
-   "bars": 243,
+   "bars": 242,
    "entry": 93.92,
    "far": 104.68,
    "far_src": "resistance",
@@ -84,7 +84,7 @@
    "t1_match": true
   },
   "HELI": {
-   "bars": 243,
+   "bars": 242,
    "entry": 6.17,
    "far": 6.64,
    "far_src": "resistance",
@@ -110,7 +110,7 @@
    "t1_match": true
   },
   "ISMQ": {
-   "bars": 243,
+   "bars": 242,
    "entry": 6.41,
    "far": 7.17,
    "far_src": "resistance",
@@ -136,7 +136,7 @@
    "t1_match": true
   },
   "PHDC": {
-   "bars": 243,
+   "bars": 242,
    "entry": 11.0,
    "far": 11.7,
    "far_src": "resistance",
@@ -162,7 +162,7 @@
    "t1_match": true
   },
   "SCTS": {
-   "bars": 243,
+   "bars": 242,
    "entry": 482.21,
    "far": 547.9,
    "far_src": "resistance",
@@ -188,7 +188,7 @@
    "t1_match": true
   },
   "SIPC": {
-   "bars": 243,
+   "bars": 242,
    "entry": 4.36,
    "far": 4.77,
    "far_src": "resistance",
@@ -214,7 +214,7 @@
    "t1_match": true
   },
   "SMFR": {
-   "bars": 243,
+   "bars": 242,
    "entry": 210.78,
    "far": 234.187,
    "far_src": "resistance",
@@ -240,7 +240,7 @@
    "t1_match": true
   },
   "SNFC": {
-   "bars": 243,
+   "bars": 242,
    "entry": 11.84,
    "far": 12.3,
    "far_src": "resistance",
@@ -265,7 +265,7 @@
    "t1_match": true
   },
   "SPMD": {
-   "bars": 243,
+   "bars": 242,
    "entry": 0.308,
    "far": 0.331,
    "far_src": "resistance",
@@ -291,7 +291,7 @@
    "t1_match": true
   },
   "SWDY": {
-   "bars": 243,
+   "bars": 242,
    "entry": 107.3,
    "far": 112.76,
    "far_src": "resistance",
@@ -317,7 +317,7 @@
    "t1_match": true
   },
   "UEGC": {
-   "bars": 243,
+   "bars": 242,
    "entry": 1.35,
    "far": 1.47,
    "far_src": "resistance",
