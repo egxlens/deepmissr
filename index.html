@@ -401,8 +401,10 @@ function findTouch(sym){ var t=(S.snap&&S.snap.TOUCH&&S.snap.TOUCH.t)||null; ret
 
 /* ---------- shared bits ---------- */
 function sessionPill(){
-  var si=sessionInfo(), t=tickInfo();
+  var si=sessionInfo(), t=tickInfo(), open=marketOpen();
   if(t.fresh) return '<span class="pill"><i class="dot"></i>مفتوحة · آخر سعر '+esc(t.hhmm)+'</span>';
+  // During the session a slow feed is not a closed market.
+  if(open) return '<span class="pill"><i class="dot"></i>مفتوحة'+(t.has?' · آخر سعر '+esc(t.hhmm):' · بانتظار الفيد')+'</span>';
   return '<span class="pill"><i class="dot off"></i>مقفولة · أرقام جلسة '+esc(arDate(si.date))+'</span>';
 }
 
