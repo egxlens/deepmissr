@@ -463,7 +463,10 @@ function levels(p){
   return L;
 }
 function lvBox(label, val, kind, calc){
-  return '<span class="lvx '+kind+(val==null?" na":"")+(calc?" calc":"")+'"><i>'+esc(label)+(calc?'<s>*</s>':'')+'</i><b>'+(val==null? "—" : px(val))+'</b></span>';
+  // A dash means the level is not published for this stock; say so instead of
+  // leaving the reader to guess whether it is zero, missing or a bug.
+  var na = (val==null);
+  return '<span class="lvx '+kind+(na?" na":"")+(calc?" calc":"")+'"'+(na?' title="المستوى ده مش متاح للسهم في الجلسة دي"':'')+'><i>'+esc(label)+(calc?'<s>*</s>':'')+'</i><b>'+(na? "—" : px(val))+'</b></span>';
 }
 function card(p){
   var ch = chgOf(p.sym), r = RISK[p.risk] || ["",""];
