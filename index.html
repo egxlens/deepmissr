@@ -85,6 +85,19 @@
   .m.ok{color:var(--up); border-color:rgba(53,224,161,.35); background:rgba(53,224,161,.08)}
   .m.hi{color:var(--down); border-color:rgba(255,107,107,.3); background:rgba(255,107,107,.07)}
   .m.mid{color:var(--amber); border-color:rgba(255,194,75,.3); background:rgba(255,194,75,.07)}
+  .lv{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:11px}
+  .lvx{border:1px solid var(--line); border-radius:10px; padding:6px 4px; text-align:center; background:rgba(255,255,255,.02)}
+  .lvx i{display:block; font-style:normal; font-size:10px; color:var(--dim); margin-bottom:1px}
+  .lvx b{font-size:12.5px; font-weight:800}
+  .lvx.stop b{color:var(--down)} .lvx.near b{color:var(--up)}
+  .lvx.na{border-style:dashed} .lvx.na b{color:var(--dim); font-weight:600}
+  .lrow{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.055)}
+  .lrow:last-of-type{border-bottom:0}
+  .lrow .lk{font-size:13px; font-weight:700}
+  .lrow .lk i{display:block; font-style:normal; font-size:10.5px; color:var(--dim); font-weight:400; margin-top:1px}
+  .lrow .lvv{margin-inline-start:auto; font-size:15px; font-weight:800; white-space:nowrap}
+  .lrow.stop .lvv{color:var(--down)} .lrow.near .lvv{color:var(--up)}
+  .lrow.na .lvv{color:var(--dim); font-size:11.5px; font-weight:600}
   /* stock page */
   .back{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--mut); margin:6px 0 10px}
   .hero{border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:12px;
@@ -316,11 +329,23 @@ function ticker(){
   document.getElementById("sesstag").innerHTML = sessionPill();
 }
 
+function levels(p){
+  return {
+    stop: (p && p.stop!=null)? p.stop : null,
+    near: (p && p.t1!=null)? p.t1 : null,
+    far:  (p && p.t2!=null)? p.t2 : null,
+    spec: (p && p.t3!=null)? p.t3 : null
+  };
+}
+function lvBox(label, val, kind){
+  return '<span class="lvx '+kind+(val==null?" na":"")+'"><i>'+esc(label)+'</i><b>'+(val==null? "—" : px(val))+'</b></span>';
+}
 function card(p){
-  var p2 = priceRow(p.sym), ch = chgOf(p.sym), r = RISK[p.risk] || ["",""];
+  var ch = chgOf(p.sym), r = RISK[p.risk] || ["",""];
   var condTxt = p.cl && p.cl.n ? (p.cl.n===1?"عدّى شرط واحد":(p.cl.n===2?"عدّى شرطين":"عدّى "+p.cl.n+" شروط")) : "مفيش شرط مكتمل";
   var condCls = p.cl && p.cl.n ? "m ok" : "m";
-  var nAr = nameAr(p.sym);
+  var nAr = nameAr(p.sym), L = levels(p);
+  var conds = (p.cl && p.cl.t) ? p.cl.t : [];
   return '<a class="card" href="#/s/'+esc(p.sym)+'">'
     + '<div class="crow"><span class="code">'+esc(p.sym)+'</span>'
     + '<span class="nm">'+esc(nAr || p.name)+'</span>'
@@ -329,9 +354,15 @@ function card(p){
     + '</div>'
     + '<div class="why">'+esc(reasonText(p.reason))+'</div>'
     + '<div class="meta"><span class="'+condCls+'">'+condTxt+'</span>'
+    + conds.map(function(t){ return '<span class="m ok">'+esc(t)+'</span>'; }).join("")
     + '<span class="m">'+(BUCKET[p.bucket]||p.bucket)+'</span>'
-    + '<span class="m">'+r[0]+'</span>'
-    + '<span class="m">وقف '+px(p.stop)+' · هدف '+px(p.t1)+'</span></div>'
+    + '<span class="m">'+r[0]+'</span></div>'
+    + '<div class="lv">'
+    + lvBox('وقف', L.stop, 'stop')
+    + lvBox('هدف قريب', L.near, 'near')
+    + lvBox('هدف بعيد', L.far, 'far')
+    + lvBox('مضاربي', L.spec, 'spec')
+    + '</div>'
     + '</a>';
 }
 
@@ -354,9 +385,10 @@ function viewHome(){
       + '</div>';
   }
 
-  var picks = (s.SNIPER_PICKS||[]).slice();
-  h += '<h2 class="sec">'+(si.state==="today"? "محتاج انتباهك النهاردة" : "أسهم جلسة "+esc(arDate(s.SNIPER_LAST_DATE)))+' <span class="n">'+picks.length+' سهم</span></h2>';
-  h += '<p class="sub">الأسهم اللي عدّت شروط القياس على بيانات جلسة '+esc(arDate(s.SNIPER_LAST_DATE))+'. اضغط على أي سهم تشوف ليه ظهر وأنهي شروط عدّاها.</p>';
+  var all = (s.SNIPER_PICKS||[]).slice();
+  var picks = all.filter(function(p){ return p.cl && p.cl.n>=1; });
+  h += '<h2 class="sec">'+(si.state==="today"? "فرص الدخول النهاردة" : "فرص دخول جلسة "+esc(arDate(s.SNIPER_LAST_DATE)))+' <span class="n">'+picks.length+' فرصة من '+all.length+'</span></h2>';
+  h += '<p class="sub">الأسهم اللي عدّت شروط القياس ولسه الدخول فيها متاح. الشروط بأسماء المحرك زي ما هي، والمستويات الأربعة من بيانات الجلسة، واللي مش موجود بيظهر بشرطة.</p>';
   h += '<div class="chips">'
     + '<span class="chip'+(filter==="all"?" on":"")+'" data-f="all">الكل</span>'
     + '<span class="chip'+(filter==="spec"?" on":"")+'" data-f="spec">مضاربة</span>'
@@ -368,44 +400,11 @@ function viewHome(){
     if(filter==="low") return p.risk==="low";
     return p.bucket===filter;
   });
-  h += shown.length ? shown.map(card).join("") : '<p class="sub">مفيش أسهم في التصنيف ده النهاردة.</p>';
-
-  if(m && (m.risers||m.fallers)){
-    h += '<h2 class="sec">الأكثر حركة <span class="n">جلسة '+esc(arDate(m.date))+'</span></h2>';
-    h += '<p class="sub">حركة السعر مقابل متوسط حجم تداوله في العشرين جلسة اللي فاتوا.</p>';
-    h += '<div class="block">';
-    (m.risers||[]).slice(0,5).forEach(function(r){
-      h += rowMover(r.sym, r.chg, r.vol_x, "up");
-    });
-    (m.fallers||[]).slice(0,5).forEach(function(r){
-      h += rowMover(r.sym, r.chg, r.vol_x, "down");
-    });
-    h += '</div>';
-  }
-
-  if(s.LEADERS && s.LEADERS.sectors){
-    h += '<h2 class="sec">الأسهم القيادية <span class="n">'+s.LEADERS.stocks+' سهم</span></h2>';
-    h += '<p class="sub">أكبر الشركات في كل قطاع، مع قيمة تداولها.</p>';
-    s.LEADERS.sectors.slice(0,4).forEach(function(sec){
-      h += '<div class="block" style="margin-bottom:10px"><h3>'+esc(sec.name)+' <span style="color:var(--dim);font-weight:600;font-size:11.5px">'+sec.n+' سهم</span></h3>';
-      (sec.top||[]).slice(0,3).forEach(function(st){
-        h += '<a class="row" href="#/s/'+esc(st.sym)+'"><span class="code">'+esc(st.sym)+'</span>'
-          + '<span class="nm">'+esc(st.name)+'</span>'
-          + '<span class="d">'+nf(st.mcap_bn,1)+' مليار</span></a>';
-      });
-      h += '</div>';
-    });
-  }
+  h += shown.length ? shown.map(card).join("") : '<p class="sub">مفيش فرص في التصنيف ده النهاردة.</p>';
+  h += '<p class="note">الشرطة في «هدف بعيد» أو «مضاربي» معناها إن المحرك مش بيطلّع المستوى ده في بيانات الجلسة. مفيش مستوى متحسب هنا بالتقدير.</p>';
   return h;
 }
 
-function rowMover(sym, chg, volx, dir){
-  var nAr = nameAr(sym);
-  return '<a class="row" href="#/s/'+esc(sym)+'"><span class="code">'+esc(sym)+'</span>'
-    + '<span class="nm">'+esc(nAr)+'</span>'
-    + (volx? '<span class="d">حجم ×'+nf(volx,1)+'</span>':'')
-    + '<span class="tagres '+(chg>=0?"t":"s")+'">'+pct(chg)+'</span></a>';
-}
 
 /* ---------- stock ---------- */
 function viewStock(sym){
@@ -445,7 +444,7 @@ function viewStock(sym){
     h += '<div class="block"><h3>الشروط اللي عدّاها</h3>';
     if(cl.n){
       h += '<div class="meta" style="margin-bottom:8px">';
-      (cl.t||[]).forEach(function(t){ h += '<span class="m ok">'+esc(COND[t]||t)+'</span>'; });
+      (cl.t||[]).forEach(function(t){ h += '<span class="m ok">'+esc(t)+'</span>'; });
       h += '</div>';
       h += '<p style="font-size:12.5px;color:var(--mut)">النطاق المقاس '+px(cl.lo)+' – '+px(cl.hi)
         + (cl.d? ' · أقرب مستوى على بعد '+nf(cl.d,1)+'%':'')+'</p>';
@@ -458,21 +457,19 @@ function viewStock(sym){
     }
     h += '</div>';
 
-    h += '<div class="block"><h3>أرقام الجلسة</h3>'
-      + '<div class="plan">'
-      + '<div class="seg"><div class="k">دخول</div><div class="v">'+px(pick.entry)+'</div></div>'
-      + '<div class="sep"></div>'
-      + '<div class="seg"><div class="k">وقف</div><div class="v down">'+px(pick.stop)+'</div></div>'
-      + '<div class="sep"></div>'
-      + '<div class="seg"><div class="k">هدف أول</div><div class="v up">'+px(pick.t1)+'</div></div>'
-      + '<div class="sep"></div>'
-      + '<div class="seg"><div class="k">المكسب للمخاطرة</div><div class="v">'+nf(pick.rr,2)+'</div></div>'
-      + '</div>'
+    var L = levels(pick);
+    h += '<div class="block"><h3>المستويات</h3>'
+      + lvRow('وقف', L.stop, 'stop', 'وقف المحرك، مش نسبة مئوية')
+      + lvRow('هدف قريب', L.near, 'near', 'أول مقاومة قدام السهم')
+      + lvRow('هدف بعيد', L.far, 'far', 'المقاومة اللي بعدها')
+      + lvRow('هدف مضاربي', L.spec, 'spec', 'امتداد أوسع، ومخاطرة أعلى')
       + '<div class="grid" style="margin-top:12px">'
+      + kv('الدخول', px(pick.entry))
+      + kv('المكسب للمخاطرة', nf(pick.rr,2))
       + kv('المدة المتوقعة', esc(lat(pick.duration||'—')))
       + kv('تقلب السهم', pick.atrPct? nf(pick.atrPct,1)+'%':'—')
       + '</div>'
-      + '<p class="note">الأرقام دي مقاسة على لقطة الإغلاق، وبتتغير مع كل جلسة. مش توصية، ومفيش أي نصيحة شراء أو بيع هنا.</p>'
+      + '<p class="note">المستويات دي من بيانات جلسة '+esc(arDate(sessionInfo().date))+'. اللي مكتوب عليه «مش في بيانات الجلسة» المحرك مش بيطلّعه، ومش متحسب هنا بالتقدير. مش توصية.</p>'
       + '</div>';
   } else {
     h += '<div class="block"><h3>مش في قايمة النهاردة</h3><p>السهم ده مش من الأسهم اللي عدّت شروط القياس في جلسة '
@@ -481,6 +478,13 @@ function viewStock(sym){
   return h;
 }
 function kv(k,v){ return '<div class="kv"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div></div>'; }
+function lvRow(label, val, kind, hint){
+  var missing = (val===null || val===undefined);
+  return '<div class="lrow '+kind+(missing?' na':'')+'">'
+    + '<span class="lk">'+esc(label)+'<i>'+esc(hint)+'</i></span>'
+    + '<span class="lvv">'+(missing? 'مش في بيانات الجلسة' : px(val))+'</span>'
+    + '</div>';
+}
 
 /* ---------- log ---------- */
 function viewLog(){
@@ -551,9 +555,12 @@ function viewHow(){
   h += '<div class="block"><h3>الشروط اللي بنقيسها</h3>'
     + '<p>كل سهم في القايمة بيعدّي شروط من دول، وكل شرط ليه رقم مقاس على الجلسة:</p>'
     + '<div class="meta" style="margin-top:10px">'
-    + '<span class="m">دعم ومقاومة</span><span class="m">متوسط ٢٠ جلسة</span><span class="m">متوسط ٥٠ جلسة</span><span class="m">مستوى فيبوناتشي</span><span class="m">اتجاه</span>'
+    + '<span class="m">دعم/مقاومة</span><span class="m">متوسط ٢٠</span><span class="m">متوسط ٥٠</span><span class="m">فيبوناتشي</span><span class="m">ترند</span>'
     + '</div>'
-    + '<p class="note">عدد الشروط اللي عدّاها السهم ظاهر على كارت السهم، وتفصيلها جوه صفحته مع الأرقام.</p></div>';
+    + '<p class="note">الأسماء دي زي ما المحرك بيسميها بالحرف، من غير ترجمة ولا تبسيط. عدد الشروط اللي عدّاها السهم ظاهر على الكارت، وتفصيلها جوه صفحته مع الأرقام.</p></div>';
+
+  h += '<div class="block"><h3>المستويات الأربعة</h3>'
+    + '<p>الوقف هو وقف المحرك، مش نسبة مئوية. الهدف القريب أول مقاومة قدام السهم، والهدف البعيد المقاومة اللي بعدها، والهدف المضاربي امتداد أوسع ومخاطرة أعلى. اللي المحرك مش بيطلّعه في بيانات الجلسة بيتكتب «مش في بيانات الجلسة» بدل ما يتحسب بالتقدير.</p></div>';
 
   var mvh=S.movers, snapNh=(S.snap&&S.snap.EGX_SNAPSHOT_PRICES)?Object.keys(S.snap.EGX_SNAPSHOT_PRICES).length:0;
   if(mvh&&mvh.market){
@@ -561,7 +568,7 @@ function viewHow(){
   }
 
   h += '<div class="block"><h3>الأرقام</h3>'
-    + '<p>الدخول والوقف والهدف الأول والمكسب مقابل المخاطرة، كلها محسوبة من لقطة الجلسة نفسها. الأرقام بتتغير مع كل جلسة، ومفيش رقم بيتثبت قبل الجلسة.</p></div>';
+    + '<p>الدخول والوقف والهدف القريب والمكسب مقابل المخاطرة، كلها محسوبة من لقطة الجلسة نفسها. الأرقام بتتغير مع كل جلسة، ومفيش رقم بيتثبت قبل الجلسة.</p></div>';
 
   if(e){
     h += '<div class="block"><h3>حالة السوق</h3>'
