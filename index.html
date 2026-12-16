@@ -23,6 +23,14 @@
     --r:18px;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  /* On a phone with no Latin UI font the Arabic face draws its own punctuation and
+     the decimal point reads like a comma. Numbers therefore take their glyphs from a
+     Latin face, and everything else keeps the Arabic one. */
+  @font-face{
+    font-family:"DMNum";
+    src:local("Roboto"),local("Helvetica Neue"),local("Arial"),local("Noto Sans"),local("DejaVu Sans"),local("Segoe UI"),local("Tahoma");
+    unicode-range:U+002B-002E,U+0030-0039,U+0025,U+003A,U+2013,U+00B7,U+00A0;
+  }
   /* Respect a device that asks for less motion. */
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important}
@@ -38,7 +46,7 @@
       radial-gradient(120% 46% at 50% -8%, rgba(243,195,78,.10), transparent 62%),
       var(--bg);
     color:var(--txt);
-    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,Arial,sans-serif;
+    font-family:"DMNum","Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,Arial,sans-serif;
     font-size:15.5px; line-height:1.6; min-height:100vh;
     font-variant-numeric:tabular-nums;
     -webkit-font-smoothing:antialiased;
