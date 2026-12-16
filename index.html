@@ -91,6 +91,8 @@
   .lvx b{font-size:12.5px; font-weight:800}
   .lvx.stop b{color:var(--down)} .lvx.near b{color:var(--up)}
   .lvx.na{border-style:dashed} .lvx.na b{color:var(--dim); font-weight:600}
+  .lvx.calc i s{text-decoration:none; color:var(--mut); margin-inline-start:2px}
+  .lvx.calc b{opacity:.9}
   .lrow{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.055)}
   .lrow:last-of-type{border-bottom:0}
   .lrow .lk{font-size:13px; font-weight:700}
@@ -183,13 +185,13 @@
 
 /* ---------- feed ---------- */
 var FEED = "https://egxlens.github.io/app/";
-var FILES = ["snap.json","movers_today.json","live.json","drop.json","hits.json","sharia.json","engine.json"];
-var S = {ready:false, failed:false, snap:null, movers:null, live:null, drop:null, hits:null, sharia:null, engine:null};
+var FILES = ["snap.json","movers_today.json","live.json","drop.json","hits.json","sharia.json","engine.json","levels.json"];
+var S = {ready:false, failed:false, snap:null, movers:null, live:null, drop:null, hits:null, sharia:null, engine:null, levels:null};
 var filter = "all";
 var logMore = false;
 
 function getJSON(name){
-  var url = FEED + name + "?v=" + Date.now();
+  var url = (name==="levels.json" ? "" : FEED) + name + "?v=" + Date.now();
   var ctl = ("AbortController" in window) ? new AbortController() : null;
   var t = ctl ? setTimeout(function(){ctl.abort();}, 12000) : null;
   return fetch(url, ctl ? {signal: ctl.signal, cache:"no-store"} : {cache:"no-store"})
@@ -211,6 +213,7 @@ function loadAll(){
       else if(f==="hits.json") S.hits=j;
       else if(f==="sharia.json") S.sharia=j;
       else if(f==="engine.json") S.engine=j;
+      else if(f==="levels.json") S.levels=j;
     });
     S.ready = !!(S.snap && S.snap.SNIPER_PICKS);
     S.failed = !S.ready;
@@ -329,16 +332,28 @@ function ticker(){
   document.getElementById("sesstag").innerHTML = sessionPill();
 }
 
+function levelsFresh(){
+  return !!(S.levels && S.levels.symbols && S.snap && S.levels.session===S.snap.SNIPER_LAST_DATE);
+}
 function levels(p){
-  return {
+  var L = {
     stop: (p && p.stop!=null)? p.stop : null,
     near: (p && p.t1!=null)? p.t1 : null,
     far:  (p && p.t2!=null)? p.t2 : null,
-    spec: (p && p.t3!=null)? p.t3 : null
+    spec: (p && p.t3!=null)? p.t3 : null,
+    calcFar:false, calcSpec:false, stale:false
   };
+  if(levelsFresh() && p && S.levels.symbols[p.sym]){
+    var x = S.levels.symbols[p.sym];
+    if(L.far==null && x.far!=null){ L.far=x.far; L.calcFar=true; }
+    if(L.spec==null && x.spec!=null){ L.spec=x.spec; L.calcSpec=true; }
+  } else if(S.levels && S.snap && S.levels.session!==S.snap.SNIPER_LAST_DATE && p && p.t2==null){
+    L.stale = true;
+  }
+  return L;
 }
-function lvBox(label, val, kind){
-  return '<span class="lvx '+kind+(val==null?" na":"")+'"><i>'+esc(label)+'</i><b>'+(val==null? "—" : px(val))+'</b></span>';
+function lvBox(label, val, kind, calc){
+  return '<span class="lvx '+kind+(val==null?" na":"")+(calc?" calc":"")+'"><i>'+esc(label)+(calc?'<s>*</s>':'')+'</i><b>'+(val==null? "—" : px(val))+'</b></span>';
 }
 function card(p){
   var ch = chgOf(p.sym), r = RISK[p.risk] || ["",""];
@@ -360,8 +375,8 @@ function card(p){
     + '<div class="lv">'
     + lvBox('وقف', L.stop, 'stop')
     + lvBox('هدف قريب', L.near, 'near')
-    + lvBox('هدف بعيد', L.far, 'far')
-    + lvBox('مضاربي', L.spec, 'spec')
+    + lvBox('هدف بعيد', L.far, 'far', L.calcFar)
+    + lvBox('مضاربي', L.spec, 'spec', L.calcSpec)
     + '</div>'
     + '</a>';
 }
@@ -388,7 +403,7 @@ function viewHome(){
   var all = (s.SNIPER_PICKS||[]).slice();
   var picks = all.filter(function(p){ return p.cl && p.cl.n>=1; });
   h += '<h2 class="sec">'+(si.state==="today"? "فرص الدخول النهاردة" : "فرص دخول جلسة "+esc(arDate(s.SNIPER_LAST_DATE)))+' <span class="n">'+picks.length+' فرصة من '+all.length+'</span></h2>';
-  h += '<p class="sub">الأسهم اللي عدّت شروط القياس ولسه الدخول فيها متاح. الشروط بأسماء المحرك زي ما هي، والمستويات الأربعة من بيانات الجلسة، واللي مش موجود بيظهر بشرطة.</p>';
+  h += '<p class="sub">الأسهم اللي عدّت شروط القياس ولسه الدخول فيها متاح. الشروط بأسماء المحرك زي ما هي، والوقف والهدف القريب من المحرك نفسه، والهدف البعيد والمضاربي محسوبين من نفس مستويات المقاومة اللي المحرك بيقراها — وعليهم نجمة *.</p>';
   h += '<div class="chips">'
     + '<span class="chip'+(filter==="all"?" on":"")+'" data-f="all">الكل</span>'
     + '<span class="chip'+(filter==="spec"?" on":"")+'" data-f="spec">مضاربة</span>'
@@ -461,15 +476,15 @@ function viewStock(sym){
     h += '<div class="block"><h3>المستويات</h3>'
       + lvRow('وقف', L.stop, 'stop', 'وقف المحرك، مش نسبة مئوية')
       + lvRow('هدف قريب', L.near, 'near', 'أول مقاومة قدام السهم')
-      + lvRow('هدف بعيد', L.far, 'far', 'المقاومة اللي بعدها')
-      + lvRow('هدف مضاربي', L.spec, 'spec', 'امتداد أوسع، ومخاطرة أعلى')
+      + lvRow('هدف بعيد', L.far, 'far', L.calcFar? 'المقاومة اللي بعد الهدف القريب، محسوبة' : 'المقاومة اللي بعدها', L.calcFar, L.stale? 'مش متاح للجلسة دي' : '')
+      + lvRow('هدف مضاربي', L.spec, 'spec', L.calcSpec? 'امتداد أوسع من الهدف البعيد، محسوب' : 'امتداد أوسع، ومخاطرة أعلى', L.calcSpec, L.stale? 'مش متاح للجلسة دي' : '')
       + '<div class="grid" style="margin-top:12px">'
       + kv('الدخول', px(pick.entry))
       + kv('المكسب للمخاطرة', nf(pick.rr,2))
       + kv('المدة المتوقعة', esc(lat(pick.duration||'—')))
       + kv('تقلب السهم', pick.atrPct? nf(pick.atrPct,1)+'%':'—')
       + '</div>'
-      + '<p class="note">المستويات دي من بيانات جلسة '+esc(arDate(sessionInfo().date))+'. اللي مكتوب عليه «مش في بيانات الجلسة» المحرك مش بيطلّعه، ومش متحسب هنا بالتقدير. مش توصية.</p>'
+      + '<p class="note">الوقف والهدف القريب أرقام المحرك نفسه في جلسة '+esc(arDate(sessionInfo().date))+'. اللي عليه * محسوب عندنا من نفس مستويات المقاومة اللي المحرك بيقراها — قمم آخر ٦ شهور — ومش منشور من المحرك. اللي مش متاح بيتكتب «مش في بيانات الجلسة» بدل ما يتحسب بالتقدير. مش توصية.</p>'
       + '</div>';
   } else {
     h += '<div class="block"><h3>مش في قايمة النهاردة</h3><p>السهم ده مش من الأسهم اللي عدّت شروط القياس في جلسة '
@@ -478,11 +493,11 @@ function viewStock(sym){
   return h;
 }
 function kv(k,v){ return '<div class="kv"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div></div>'; }
-function lvRow(label, val, kind, hint){
+function lvRow(label, val, kind, hint, calc, missingTxt){
   var missing = (val===null || val===undefined);
-  return '<div class="lrow '+kind+(missing?' na':'')+'">'
-    + '<span class="lk">'+esc(label)+'<i>'+esc(hint)+'</i></span>'
-    + '<span class="lvv">'+(missing? 'مش في بيانات الجلسة' : px(val))+'</span>'
+  return '<div class="lrow '+kind+(missing?' na':'')+(calc?' calc':'')+'">'
+    + '<span class="lk">'+esc(label)+(calc?' *':'')+'<i>'+esc(hint)+'</i></span>'
+    + '<span class="lvv">'+(missing? esc(missingTxt||'مش في بيانات الجلسة') : px(val))+'</span>'
     + '</div>';
 }
 
@@ -560,7 +575,7 @@ function viewHow(){
     + '<p class="note">الأسماء دي زي ما المحرك بيسميها بالحرف، من غير ترجمة ولا تبسيط. عدد الشروط اللي عدّاها السهم ظاهر على الكارت، وتفصيلها جوه صفحته مع الأرقام.</p></div>';
 
   h += '<div class="block"><h3>المستويات الأربعة</h3>'
-    + '<p>الوقف هو وقف المحرك، مش نسبة مئوية. الهدف القريب أول مقاومة قدام السهم، والهدف البعيد المقاومة اللي بعدها، والهدف المضاربي امتداد أوسع ومخاطرة أعلى. اللي المحرك مش بيطلّعه في بيانات الجلسة بيتكتب «مش في بيانات الجلسة» بدل ما يتحسب بالتقدير.</p></div>';
+    + '<p>الوقف هو وقف المحرك، مش نسبة مئوية، والهدف القريب أول مقاومة قدام السهم — الاتنين منشورين من المحرك نفسه. الهدف البعيد هو المقاومة اللي بعد الهدف القريب، والهدف المضاربي المقاومة اللي بعد البعيد (ولو مفيش مقاومة أبعد، بناخد أعلى سعر في سنة). الاتنين محسوبين عندنا من نفس مستويات المقاومة اللي المحرك بيقراها: قمم آخر ٦ شهور بفاصل شمعتين على كل جنب، وبيتأكد كل جلسة إن نفس الحساب بيرجّع هدف المحرك القريب بالظبط قبل ما ينشر أي رقم. عشان كده عليهم نجمة *. اللي مش متاح في البيانات بيتكتب «مش في بيانات الجلسة» بدل ما يتحسب بالتقدير.</p></div>';
 
   var mvh=S.movers, snapNh=(S.snap&&S.snap.EGX_SNAPSHOT_PRICES)?Object.keys(S.snap.EGX_SNAPSHOT_PRICES).length:0;
   if(mvh&&mvh.market){
