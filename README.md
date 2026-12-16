@@ -17,3 +17,13 @@ The feed's pick payload carries the stop and one target (`t1`). The site also sh
 - every run checks the ladder against the engine's published `t1` and records `t1_match` per symbol. If the nearest resistance stops reproducing `t1`, the run says so instead of trusting the numbers silently.
 
 `.github/workflows/levels.yml` reruns it after each session (Sun-Thu, 14:15 and 16:15 UTC) and commits the file. The site only uses `levels.json` when its `session` equals the live snapshot date; otherwise the two levels show a dash and say they are not available for that session.
+
+## Daily chart
+
+`bars/<symbol>.json` supplies up to 126 completed daily candles. The chart uses only the recorded OHLC values. Its default layer marks the most recent qualifying breakout and its confirmation when present; historical markers don't mean a setup is still valid. Session support, resistance, stop and targets use the same `setups.json` fields as the rule page, only when the candle and setup dates match.
+
+The overlays can be switched independently. Fibonacci uses the same last-90-candle high/low ordering and retracement ratios as the app; the last daily close splits the result into supports below and resistances above. The two simple moving averages use 20 and 50 available daily closes and are omitted until enough closes exist. Zooming and panning change the visible candles, not the inputs to either calculation. A level outside the visible price range stays named in the legend, without rescaling the chart to fit it.
+
+The stock header pairs the live price with the live feed's own change percentage. When it falls back to the daily close, it pairs that close with the daily change instead.
+
+Tap the smaller stock chart or its full-screen link to open a larger chart, then use the back link to return to the stock. Layer choices follow the stock between those two views. Browser page zoom stays enabled: if the visible viewport is narrow, the chart fits the visible portion of its card and moves its level names and prices into a wrapping key directly below the plot.
