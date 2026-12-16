@@ -7,9 +7,12 @@ on:
       - 'tools/levels.py'
       - '.github/workflows/levels.yml'
   schedule:
-    # the feed publishes the session snapshot around 13:38 UTC; EGX trades Sun-Thu
-    - cron: '15 14 * * 0-4'
-    - cron: '15 16 * * 0-4'
+    # The feed publishes the session snapshot between 13:38 and 14:40 UTC, and EGX
+    # trades Sun-Thu. The first pass sits after the snapshot lands; the second is a
+    # catch-up for a late or delayed snapshot. A task-side refresh after the close
+    # is the primary path, so this schedule is only the safety net.
+    - cron: '50 14 * * 0-4'
+    - cron: '50 16 * * 0-4'
   workflow_dispatch:
 
 permissions:
