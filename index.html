@@ -706,6 +706,15 @@ function chartAuto(closed,row,data,tf,price){
 }
 var chartChoices=Object.create(null), chartAutoMode=true;
 try{chartAutoMode=localStorage.getItem('deepmissr.chart.layers')!=='manual';}catch(_){}
+// The same stock is opened again and again; its daily bars change once a day.
+var BARS_CACHE=Object.create(null);
+function barsJSON(sym){
+  var c=BARS_CACHE[sym];
+  if(c && Date.now()-c.at < 600000) return Promise.resolve(c.data);
+  return fetch('bars/'+encodeURIComponent(sym)+'.json?v='+Date.now(),{cache:'no-store'})
+    .then(function(r){if(!r.ok) throw new Error('no bars');return r.json();})
+    .then(function(j){BARS_CACHE[sym]={at:Date.now(),data:j};return j;});
+}
 function drawChart(el){
   var sym=el.getAttribute('data-sym'), dailyRow=symRow(sym), full=el.hasAttribute('data-full'), row;
   var manual=chartChoices[sym]||(chartChoices[sym]={sr:true,events:true,targets:true});
@@ -713,8 +722,7 @@ function drawChart(el){
     ['targets','الوقف والأهداف','#8CE3BF','وقف وأهداف'], ['fibS','فيبوناتشي دعوم','#CFA8FF','فيبو دعم'],
     ['fibR','فيبوناتشي مقاومة','#FFA8DC','فيبو مقاومة'], ['ma','متوسطات','#75DCFF','متوسطات'],
     ['rsi','مؤشر القوة النسبية RSI','#FEBB81','RSI']];
-  fetch('bars/'+encodeURIComponent(sym)+'.json?v='+Date.now())
-    .then(function(r){if(!r.ok) throw new Error('no bars');return r.json();})
+  barsJSON(sym)
     .then(function(d){
       var base=d.bars||[], b=[],total=0,done=0,data,start=0,count=0,frame=0,lastW=0,minCount=1, tf=chartFrame, pick;
       if(base.length<10){el.innerHTML='<p class="note">مفيش شموع كفاية للسهم ده في المصدر.</p>';return;}
