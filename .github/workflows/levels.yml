@@ -23,21 +23,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Recompute the two computed levels
-        run: python tools/levels.py
+      - name: Recompute the levels and the rule lists
+        run: |
+          python tools/levels.py
+          python tools/setups.py
       - name: Commit only when the session or a number changed
         run: |
           set -e
           # "generated" changes on every run, so compare the file without it
-          git show HEAD:levels.json \
-            | python -c "import json,sys;d=json.load(sys.stdin);d.pop('generated',None);print(json.dumps(d,sort_keys=True))" > /tmp/old.json
-          python -c "import json;d=json.load(open('levels.json'));d.pop('generated',None);print(json.dumps(d,sort_keys=True))" > /tmp/new.json
-          if diff -q /tmp/old.json /tmp/new.json > /dev/null; then
-            echo "levels.json unchanged apart from the timestamp"
+          norm () { python -c "import json,sys;d=json.load(open(sys.argv[1]));d.pop('generated',None);print(json.dumps(d,sort_keys=True))" "$1"; }
+          git show HEAD:levels.json > /tmp/old_l.json; norm /tmp/old_l.json > /tmp/old_l.n
+          norm levels.json > /tmp/new_l.n
+          git show HEAD:setups.json > /tmp/old_s.json; norm /tmp/old_s.json > /tmp/old_s.n
+          norm setups.json > /tmp/new_s.n
+          if diff -q /tmp/old_l.n /tmp/new_l.n > /dev/null && diff -q /tmp/old_s.n /tmp/new_s.n > /dev/null; then
+            echo "no change apart from the timestamps"
             exit 0
           fi
           git config user.name "levels-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add levels.json
-          git commit -m "levels: refresh for $(python -c "import json;print(json.load(open('levels.json'))['session'])")"
+          git add levels.json setups.json
+          git commit -m "levels and rule lists: refresh for $(python -c "import json;print(json.load(open('levels.json'))['session'])")"
           git push

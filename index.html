@@ -185,13 +185,13 @@
 
 /* ---------- feed ---------- */
 var FEED = "https://egxlens.github.io/app/";
-var FILES = ["snap.json","movers_today.json","live.json","drop.json","hits.json","sharia.json","engine.json","levels.json"];
-var S = {ready:false, failed:false, snap:null, movers:null, live:null, drop:null, hits:null, sharia:null, engine:null, levels:null};
+var FILES = ["snap.json","movers_today.json","live.json","drop.json","hits.json","sharia.json","engine.json","levels.json","setups.json"];
+var S = {ready:false, failed:false, snap:null, movers:null, live:null, drop:null, hits:null, sharia:null, engine:null, levels:null, setups:null};
 var filter = "all";
 var logMore = false;
 
 function getJSON(name){
-  var url = (name==="levels.json" ? "" : FEED) + name + "?v=" + Date.now();
+  var url = ((name==="levels.json"||name==="setups.json") ? "" : FEED) + name + "?v=" + Date.now();
   var ctl = ("AbortController" in window) ? new AbortController() : null;
   var t = ctl ? setTimeout(function(){ctl.abort();}, 12000) : null;
   return fetch(url, ctl ? {signal: ctl.signal, cache:"no-store"} : {cache:"no-store"})
@@ -214,6 +214,7 @@ function loadAll(){
       else if(f==="sharia.json") S.sharia=j;
       else if(f==="engine.json") S.engine=j;
       else if(f==="levels.json") S.levels=j;
+      else if(f==="setups.json") S.setups=j;
     });
     S.ready = !!(S.snap && S.snap.SNIPER_PICKS);
     S.failed = !S.ready;
@@ -332,6 +333,26 @@ function ticker(){
   document.getElementById("sesstag").innerHTML = sessionPill();
 }
 
+var ST_LBL = {broke:"اخترق", broke_confirmed:"اخترق بشمعة تأكيد", bounced:"ارتد", bounced_confirmed:"ارتد بشمعة تأكيد", none:"—"};
+var ST_CLS = {broke:"up", broke_confirmed:"up", bounced:"gold", bounced_confirmed:"gold", none:""};
+function setupsFresh(){
+  return !!(S.setups && S.setups.symbols && S.snap && S.setups.session===S.snap.SNIPER_LAST_DATE);
+}
+function symRow(sym){ return setupsFresh() ? (S.setups.symbols[sym]||null) : null; }
+function ruleLevels(sym){
+  var x = symRow(sym);
+  if(!x) return null;
+  return {stop:x.stop, near:x.near, far:x.far, spec:x.spec};
+}
+function stateLine(x){
+  if(!x) return '';
+  if(x.st==="broke") return 'اخترق '+arDate(x.bd)+' ومستني شمعة تأكيد';
+  if(x.st==="broke_confirmed") return 'اخترق '+arDate(x.bd)+' واتأكد '+arDate(x.cd);
+  if(x.st==="bounced") return 'لمس الدعم '+px(x.lvl)+' وقفل فوقه '+arDate(x.d);
+  if(x.st==="bounced_confirmed") return 'لمس الدعم '+arDate(x.bd||x.d)+' واتأكد '+arDate(x.cd);
+  if(x.st==="broke_rejected") return 'اخترق '+arDate(x.bd)+' والشمعة اللي بعده ما أكدتش';
+  return 'مفيش اختراق ولا ارتد في آخر جلسة';
+}
 function levelsFresh(){
   return !!(S.levels && S.levels.symbols && S.snap && S.levels.session===S.snap.SNIPER_LAST_DATE);
 }
@@ -381,6 +402,127 @@ function card(p){
     + '</a>';
 }
 
+/* ---------- the rule lists ---------- */
+var TAB = "confirmed", showAll = false;
+
+function defsBlock(){
+  return '<div class="block"><h3>التعريفات</h3>'
+    + '<p style="font-size:13px;line-height:1.9">'
+    + 'الاختراق: إغلاق فوق أعلى ٢٠ جلسة اللي قبله. · الشمعة الخضرا: الإغلاق أكبر من أو يساوي الافتتاح. · '
+    + 'التأكيد: الشمعة اللي بعد الاختراق خضرا وتقفل فوق المستوى وأدناها ما ينزلش تحته. · '
+    + 'الحالة بتبطل لو أي إغلاق رجع تحت المستوى.<br>'
+    + '«قرب» = المسافة ٢٪ أو أقل من المستوى. · «لمس» = أعلى أو أدنى سعر في الجلسة وصل للمستوى في حدود ٠.٥٪ منه. · '
+    + '«اخترق» = إغلاق فوق المقاومة. · «ارتد» = لمس الدعم وقفل فوقه.<br>'
+    + 'المستويات اللي بنحسب عليها هي نفس قمم وقيعان المحرك (آخر ٦ شهور)، وبنسيب بس اللي اتلمس ٣ مرات على الأقل. '
+    + 'الفوليوم مش شرط دخول، بس بنعرضه جانب كل سهم.</p></div>';
+}
+
+function lvBoxes(x){
+  return '<div class="lv">'
+    + lvBox('وقف', x.stop, 'stop')
+    + lvBox('هدف قريب', x.near, 'near')
+    + lvBox('هدف بعيد', x.far, 'far')
+    + lvBox('مضاربي', x.spec, 'spec')
+    + '</div>';
+}
+
+function confCard(sym, x){
+  return '<a class="card" href="#/s/'+esc(sym)+'">'
+    + '<div class="crow"><span class="code">'+esc(sym)+'</span>'
+    + '<span class="nm">'+esc(x.n||'')+'</span>'
+    + '<span class="price">'+px(x.c)+'</span></div>'
+    + '<div class="meta"><span class="m ok">المستوى '+px(x.lvl)+'</span>'
+    + '<span class="m">اختراق '+esc(arDate(x.bd))+'</span>'
+    + '<span class="m ok">تأكيد '+esc(arDate(x.cd))+'</span>'
+    + (x.vr? '<span class="m">فوليوم '+nf(x.vr,1)+' مرة المتوسط</span>':'')+'</div>'
+    + lvBoxes(x) + '</a>';
+}
+
+function waitCard(sym, x){
+  return '<a class="card" href="#/s/'+esc(sym)+'">'
+    + '<div class="crow"><span class="code">'+esc(sym)+'</span>'
+    + '<span class="nm">'+esc(x.n||'')+'</span>'
+    + '<span class="price">'+px(x.c)+'</span></div>'
+    + '<div class="meta"><span class="m ok">المستوى '+px(x.lvl)+'</span>'
+    + '<span class="m">شمعة الاختراق '+esc(arDate(x.bd))+'</span>'
+    + '<span class="m up">+'+nf(x.bp,1)+'% فوق المستوى</span>'
+    + (x.vr? '<span class="m'+(x.vr>=1.5?" ok":"")+'">فوليوم '+nf(x.vr,1)+' مرة المتوسط</span>':'')+'</div>'
+    + '<p class="note" style="margin-top:8px">مستني شمعة خضرا تقفل فوق '+px(x.lvl)+' وأدناها ما ينزلش تحته.</p>'
+    + '</a>';
+}
+
+function levelRow(sym, x, extra){
+  var side = x.t || ((x.rd!=null && (x.sd==null || x.rd<=x.sd)) ? "res" : (x.sd!=null ? "sup" : null));
+  var kind = side==="res" ? "مقاومة" : (side==="sup" ? "دعم" : "");
+  var dist = side==="res" ? x.rd : x.sd;
+  var val  = side==="res" ? x.r : x.s;
+  return '<a class="row" href="#/s/'+esc(sym)+'">'
+    + '<span class="code">'+esc(sym)+'</span>'
+    + '<span class="nm" style="font-size:12px;color:var(--mut);max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.n||'')+'</span>'
+    + (extra||'')
+    + '<span class="d">'+(kind? esc(kind)+' '+px(val) : '—')
+    + (dist!=null? ' · '+nf(dist,1)+'%':'')+'</span></a>';
+}
+
+function sniperRow(sym, x){
+  return '<a class="row" href="#/s/'+esc(sym)+'">'
+    + '<span class="code">'+esc(sym)+'</span>'
+    + '<span class="m '+ (ST_CLS[x.st]||'') +'" style="font-size:11px;padding:2px 8px">'+esc(ST_LBL[x.st]||'')+'</span>'
+    + '<span class="d">المستوى '+px(x.lvl)+(x.vr? ' · فوليوم '+nf(x.vr,1)+'×':'')+'</span></a>';
+}
+
+function emptyBox(txt){ return '<p class="sub" style="padding:14px 0">'+esc(txt||'مفيش حالات النهاردة')+'</p>'; }
+
+function rulePanel(si){
+  var h = '';
+  if(!setupsFresh()){
+    h += '<h2 class="sec">حالات القاعدة</h2>';
+    h += '<p class="sub">ملف الحالات لسه مش جاهز لجلسة '+esc(arDate(si.date))+' — مش بنعرض حالة قديمة على إنها فرصة.</p>';
+    return h + defsBlock();
+  }
+  var L = S.setups.lists || {}, SY = S.setups.symbols || {};
+  var conf = (L.confirmed||[]).filter(function(s){return SY[s];});
+  var wait = (L.waiting||[]).filter(function(s){return SY[s];});
+  var watch = (L.watch||[]).filter(function(s){return SY[s];});
+  var snip = (L.sniper||[]).filter(function(s){return SY[s];});
+
+  h += '<h2 class="sec">حالات جلسة '+esc(arDate(S.setups.session))+' <span class="n">'+S.setups.universe+' سهم اتفحصوا</span></h2>';
+  h += '<div class="chips">'
+    + '<a class="chip'+(TAB==="confirmed"?" on":"")+'" href="#/t/confirmed">دخول مؤكد '+conf.length+'</a>'
+    + '<a class="chip'+(TAB==="waiting"?" on":"")+'" href="#/t/waiting">مستني تأكيد '+wait.length+'</a>'
+    + '<a class="chip'+(TAB==="watch"?" on":"")+'" href="#/t/watch">تحت المراقبة '+watch.length+'</a>'
+    + '<a class="chip'+(TAB==="sniper"?" on":"")+'" href="#/t/sniper">قناص '+snip.length+'</a>'
+    + '</div>';
+
+  if(TAB==="confirmed"){
+    h += '<p class="sub">اختراق + شمعة خضرا تأكيد بعده، والصفقة لسه صالحة — مفيش إغلاق رجع تحت المستوى.</p>';
+    h += conf.length ? conf.map(function(s){return confCard(s,SY[s]);}).join('') : emptyBox();
+  } else if(TAB==="waiting"){
+    h += '<p class="sub">آخر شمعة يومية هي شمعة الاختراق، ولسه مفيش تأكيد.</p>';
+    h += wait.length ? wait.map(function(s){return waitCard(s,SY[s]);}).join('') : emptyBox();
+  } else if(TAB==="watch"){
+    h += '<p class="sub">قرب من دعم أو مقاومة بمسافة ٢٪ أو أقل، ولسه مالمسش المستوى في آخر جلسة.</p>';
+    var w = showAll ? watch : watch.slice(0,12);
+    h += w.length ? w.map(function(s){return levelRow(s,SY[s]);}).join('') : emptyBox();
+    if(watch.length>12 && !showAll) h += '<p class="sub"><span class="chip" data-more="1">شوف الـ'+watch.length+' كلهم</span></p>';
+  } else {
+    h += '<p class="sub">لمس المستوى في آخر جلسة، ومصنّف: اخترق / اخترق بشمعة تأكيد / ارتد / ارتد بشمعة تأكيد.</p>';
+    var order = ["broke","broke_confirmed","bounced","bounced_confirmed"];
+    if(!snip.length){ h += emptyBox(); }
+    else {
+      order.forEach(function(st){
+        var g = snip.filter(function(s){ return SY[s].st===st; });
+        if(!g.length) return;
+        h += '<div class="legend" style="margin:14px 0 6px;justify-content:space-between"><span><b>'+esc(ST_LBL[st])+'</b></span><span style="color:var(--dim)">'+g.length+' سهم</span></div>';
+        var shown = showAll ? g : g.slice(0,8);
+        h += shown.map(function(s){return sniperRow(s,SY[s]);}).join('');
+        if(g.length>8 && !showAll) h += '<p class="sub" style="padding:6px 0"><span class="chip" data-more="1">شوف الـ'+g.length+'</span></p>';
+      });
+    }
+  }
+  return h + defsBlock();
+}
+
 /* ---------- home ---------- */
 function viewHome(){
   var s = S.snap, m = S.movers, si = sessionInfo();
@@ -400,23 +542,9 @@ function viewHome(){
       + '</div>';
   }
 
-  var all = (s.SNIPER_PICKS||[]).slice();
-  var picks = all.filter(function(p){ return p.cl && p.cl.n>=1; });
-  h += '<h2 class="sec">'+(si.state==="today"? "فرص الدخول النهاردة" : "فرص دخول جلسة "+esc(arDate(s.SNIPER_LAST_DATE)))+' <span class="n">'+picks.length+' فرصة من '+all.length+'</span></h2>';
-  h += '<p class="sub">الأسهم اللي عدّت شروط القياس ولسه الدخول فيها متاح. الشروط بأسماء المحرك زي ما هي، والوقف والهدف القريب من المحرك نفسه، والهدف البعيد والمضاربي محسوبين من نفس مستويات المقاومة اللي المحرك بيقراها — وعليهم نجمة *.</p>';
-  h += '<div class="chips">'
-    + '<span class="chip'+(filter==="all"?" on":"")+'" data-f="all">الكل</span>'
-    + '<span class="chip'+(filter==="spec"?" on":"")+'" data-f="spec">مضاربة</span>'
-    + '<span class="chip'+(filter==="swing"?" on":"")+'" data-f="swing">متوسط الأجل</span>'
-    + '<span class="chip'+(filter==="low"?" on":"")+'" data-f="low">مخاطرة أقل</span>'
-    + '</div>';
-  var shown = picks.filter(function(p){
-    if(filter==="all") return true;
-    if(filter==="low") return p.risk==="low";
-    return p.bucket===filter;
-  });
-  h += shown.length ? shown.map(card).join("") : '<p class="sub">مفيش فرص في التصنيف ده النهاردة.</p>';
-  h += '<p class="note">الشرطة في «هدف بعيد» أو «مضاربي» معناها إن المحرك مش بيطلّع المستوى ده في بيانات الجلسة. مفيش مستوى متحسب هنا بالتقدير.</p>';
+  h += rulePanel(si);
+  return h;
+
   return h;
 }
 
@@ -454,42 +582,45 @@ function viewStock(sym){
 
   if(pick){
     h += '<div class="block"><h3>ليه ظهر</h3><p>'+esc(reasonText(pick.reason))+'</p></div>';
-
     var cl = pick.cl || {n:0,t:[],lo:0,hi:0,d:0};
-    h += '<div class="block"><h3>الشروط اللي عدّاها</h3>';
     if(cl.n){
-      h += '<div class="meta" style="margin-bottom:8px">';
+      h += '<div class="block"><h3>الشروط اللي عدّاها</h3><div class="meta">';
       (cl.t||[]).forEach(function(t){ h += '<span class="m ok">'+esc(t)+'</span>'; });
-      h += '</div>';
-      h += '<p style="font-size:12.5px;color:var(--mut)">النطاق المقاس '+px(cl.lo)+' – '+px(cl.hi)
-        + (cl.d? ' · أقرب مستوى على بعد '+nf(cl.d,1)+'%':'')+'</p>';
-    } else {
-      h += '<p style="font-size:13px;color:var(--mut)">مفيش شرط مكتمل على السهم ده في الجلسة دي. موجود في القايمة بترشيح ضعيف، والأرقام تحت هي المقاسة على الجلسة.</p>';
+      h += '</div><p class="note">النطاق المقاس '+px(cl.lo)+' – '+px(cl.hi)+(cl.d? ' · أقرب مستوى على بعد '+nf(cl.d,1)+'%':'')+'.</p></div>';
     }
-    var tc = findTouch(sym);
-    if(tc && tc.n){
-      h += '<p class="note">الدعم اتلمس '+tc.n+' مرات في آخر 6 شهور'+(tc.today? ' — وآخرها جلسة '+esc(arDate(sessionInfo().date)) : '')+'.</p>';
-    }
-    h += '</div>';
-
-    var L = levels(pick);
-    h += '<div class="block"><h3>المستويات</h3>'
-      + lvRow('وقف', L.stop, 'stop', 'وقف المحرك، مش نسبة مئوية')
-      + lvRow('هدف قريب', L.near, 'near', 'أول مقاومة قدام السهم')
-      + lvRow('هدف بعيد', L.far, 'far', L.calcFar? 'المقاومة اللي بعد الهدف القريب، محسوبة' : 'المقاومة اللي بعدها', L.calcFar, L.stale? 'مش متاح للجلسة دي' : '')
-      + lvRow('هدف مضاربي', L.spec, 'spec', L.calcSpec? 'امتداد أوسع من الهدف البعيد، محسوب' : 'امتداد أوسع، ومخاطرة أعلى', L.calcSpec, L.stale? 'مش متاح للجلسة دي' : '')
-      + '<div class="grid" style="margin-top:12px">'
-      + kv('الدخول', px(pick.entry))
-      + kv('المكسب للمخاطرة', nf(pick.rr,2))
-      + kv('المدة المتوقعة', esc(lat(pick.duration||'—')))
-      + kv('تقلب السهم', pick.atrPct? nf(pick.atrPct,1)+'%':'—')
-      + '</div>'
-      + '<p class="note">الوقف والهدف القريب أرقام المحرك نفسه في جلسة '+esc(arDate(sessionInfo().date))+'. اللي عليه * محسوب عندنا من نفس مستويات المقاومة اللي المحرك بيقراها — قمم آخر ٦ شهور — ومش منشور من المحرك. اللي مش متاح بيتكتب «مش في بيانات الجلسة» بدل ما يتحسب بالتقدير. مش توصية.</p>'
-      + '</div>';
-  } else {
-    h += '<div class="block"><h3>مش في قايمة النهاردة</h3><p>السهم ده مش من الأسهم اللي عدّت شروط القياس في جلسة '
-      + esc(arDate(S.snap.SNIPER_LAST_DATE))+'. الأرقام فوق من نفس اللقطة.</p></div>';
   }
+
+  var x = symRow(sym);
+  h += '<div class="block"><h3>حالة القاعدة</h3>';
+  if(x){
+    h += '<p style="font-size:13.5px;line-height:1.8">'+esc(stateLine(x))+'</p>';
+    h += '<div class="grid" style="margin-top:10px">'
+      + kv('آخر شمعة', esc(arDate(x.d))+' · '+px(x.c))
+      + kv('أقرب مقاومة', x.r!=null? px(x.r)+' · '+nf(x.rd,1)+'%' : '—')
+      + kv('أقرب دعم', x.s!=null? px(x.s)+' · '+nf(x.sd,1)+'%' : '—')
+      + kv('المستوى الملموس', x.t? ((x.t==="res"?"مقاومة ":"دعم ")+px(x.lvl)) : 'مفيش')
+      + '</div>';
+    if(x.st==="broke"){
+      h += '<p class="note">مستني شمعة خضرا تقفل فوق '+px(x.lvl)+' وأدناها ما ينزلش تحته. فوليوم شمعة الاختراق '+((x.vr!=null)? nf(x.vr,1)+'× المتوسط':'—')+'.</p>';
+    } else if(x.st==="broke_confirmed"){
+      h += '<p class="note">اتأكدت '+esc(arDate(x.cd))+' والسهم لسه فوق المستوى '+px(x.lvl)+'.</p>';
+    } else if(x.st==="bounced"||x.st==="bounced_confirmed"){
+      h += '<p class="note">المستوى '+px(x.lvl)+' دعم اتلمس في الجلسة والسهم قفل فوقه.</p>';
+    }
+  } else {
+    h += '<p style="font-size:13px;color:var(--mut)">مفيش شمعات كفاية للسهم ده في المصدر، فمفيش قراءة للقاعدة في جلسة '+esc(arDate(sessionInfo().date))+'.</p>';
+  }
+  h += '</div>';
+
+  var RL = ruleLevels(sym), L = RL || levels(pick);
+  h += '<div class="block"><h3>المستويات</h3>'
+    + lvRow('وقف', L.stop, 'stop', 'أدنى ٥ جلسات − 0.3 × متوسط المدى')
+    + lvRow('هدف قريب', L.near, 'near', 'أقرب مقاومة فوق السهم')
+    + lvRow('هدف بعيد', L.far, 'far', 'المقاومة اللي بعدها')
+    + lvRow('هدف مضاربي', L.spec, 'spec', 'أول مقاومة أعرض من البعيد بـ٢٪ على الأقل')
+    + (pick? '<div class="grid" style="margin-top:12px">'+kv('دخول المحرك', px(pick.entry))+kv('وقف المحرك', px(pick.stop))+kv('هدف المحرك', px(pick.t1))+kv('مكسب/مخاطرة', nf(pick.rr,2))+'</div>' : '')
+    + '<p class="note">الأربعة محسوبين من نفس مستويات المحرك (قمم آخر ٦ شهور)، واللي مش موجود بيتكتب «مش في بيانات الجلسة» بدل ما يتحسب بالتقدير. مش توصية.</p>'
+    + '</div>';
   return h;
 }
 function kv(k,v){ return '<div class="kv"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div></div>'; }
@@ -574,8 +705,12 @@ function viewHow(){
     + '</div>'
     + '<p class="note">الأسماء دي زي ما المحرك بيسميها بالحرف، من غير ترجمة ولا تبسيط. عدد الشروط اللي عدّاها السهم ظاهر على الكارت، وتفصيلها جوه صفحته مع الأرقام.</p></div>';
 
+  h += '<div class="block"><h3>القاعدة اللي الموقع ماشي عليها</h3>'
+    + '<p style="line-height:1.9">الاختراق: إغلاق فوق أعلى ٢٠ جلسة اللي قبله. والتأكيد: الشمعة اللي بعده خضرا (الإغلاق أكبر من أو يساوي الافتتاح) وتقفل فوق المستوى وأدناها ما ينزلش تحته. لو أي إغلاق رجع تحت المستوى، الحالة بتبطل ومش بتظهر في «دخول مؤكد» تاني.</p>'
+    + '<p style="line-height:1.9">«قرب» = المسافة ٢٪ أو أقل من المستوى. «لمس» = أعلى أو أدنى سعر في الجلسة وصل للمستوى في حدود ٠.٥٪ منه. «اخترق» = إغلاق فوق المقاومة. «ارتد» = لمس الدعم وقفل فوقه. والمستويات نفسها هي قمم وقيعان المحرك في آخر ٦ شهور، وبنسيب بس اللي اتلمس ٣ مرات على الأقل.</p></div>';
+
   h += '<div class="block"><h3>المستويات الأربعة</h3>'
-    + '<p>الوقف هو وقف المحرك، مش نسبة مئوية، والهدف القريب أول مقاومة قدام السهم — الاتنين منشورين من المحرك نفسه. الهدف البعيد هو المقاومة اللي بعد الهدف القريب، والهدف المضاربي المقاومة اللي بعد البعيد (ولو مفيش مقاومة أبعد، بناخد أعلى سعر في سنة). الاتنين محسوبين عندنا من نفس مستويات المقاومة اللي المحرك بيقراها: قمم آخر ٦ شهور بفاصل شمعتين على كل جنب، وبيتأكد كل جلسة إن نفس الحساب بيرجّع هدف المحرك القريب بالظبط قبل ما ينشر أي رقم. عشان كده عليهم نجمة *. اللي مش متاح في البيانات بيتكتب «مش في بيانات الجلسة» بدل ما يتحسب بالتقدير.</p></div>';
+    + '<p>الوقف = أدنى سعر في آخر ٥ جلسات ناقص ٠.٣ × متوسط المدى، والهدف القريب = أقرب مقاومة فوق السهم، والبعيد = المقاومة اللي بعدها، والمضاربي = أول مقاومة أعرض من البعيد بـ٢٪ على الأقل (ولو مفيش، أعلى سعر في سنة). الأربعة محسوبين عندنا من نفس مستويات المحرك، واللي مش موجود في البيانات بيتكتب «مش في بيانات الجلسة» بدل ما يتحسب بالتقدير.</p></div>';
 
   var mvh=S.movers, snapNh=(S.snap&&S.snap.EGX_SNAPSHOT_PRICES)?Object.keys(S.snap.EGX_SNAPSHOT_PRICES).length:0;
   if(mvh&&mvh.market){
@@ -622,6 +757,7 @@ function render(){
     return;
   }
   var m, h;
+  if((m = hash.match(/^#\/t\/(confirmed|waiting|watch|sniper)$/))){ TAB = m[1]; showAll = false; }
   if((m = hash.match(/^#\/s\/([A-Z0-9_]+)$/i))){
     h = viewStock(m[1].toUpperCase()); setNav("stock");
   } else if(hash === "#/log"){
@@ -637,7 +773,12 @@ function render(){
 
 document.addEventListener("click", function(ev){
   var c = ev.target.closest ? ev.target.closest(".chip") : null;
-  if(c){ filter = c.getAttribute("data-f"); render(); return; }
+  if(c){
+    var t = c.getAttribute("data-t");
+    if(t){ TAB = t; showAll = false; render(); return; }
+    if(c.getAttribute("data-more")){ showAll = true; render(); return; }
+    filter = c.getAttribute("data-f"); render(); return;
+  }
   var m = ev.target.closest ? ev.target.closest("#more") : null;
   if(m){ logMore = true; render(); }
 });
