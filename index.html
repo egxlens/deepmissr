@@ -364,12 +364,12 @@ function sessionNote(){
 function reasonText(s){
   return lat(s||"").replace(/جلسة النهاردة/g, "جلسة "+arDate(sessionInfo().date));
 }
-function cls(v){ return v>0?"up":(v<0?"down":""); }function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function cls(v){ return v>0?"up":(v<0?"down":""); }function esc(s){ return lat(String(s==null?"":s)).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
 function lat(s){ return String(s==null?"":s).replace(/[\u0660-\u0669]/g,function(d){ return String(d.charCodeAt(0)-0x0660); }); }
 
 var RISK = {low:["مخاطرة منخفضة","ok"], mid:["مخاطرة متوسطة","mid"], high:["مخاطرة عالية","hi"]};
 var BUCKET = {spec:"مضاربة", swing:"متوسط الأجل", inv:"استثمار"};
-var COND = {"دعم/مقاومة":"دعم ومقاومة","متوسط ٢٠":"متوسط ٢٠ جلسة","متوسط ٥٠":"متوسط ٥٠ جلسة",
+var COND = {"دعم/مقاومة":"دعم ومقاومة","متوسط 20":"متوسط 20 جلسة","متوسط 50":"متوسط 50 جلسة",
             "فيبوناتشي":"مستوى فيبوناتشي","ترند":"اتجاه"};
 
 function priceRow(sym){ return (S.snap && S.snap.EGX_SNAPSHOT_PRICES) ? S.snap.EGX_SNAPSHOT_PRICES[sym] : null; }
@@ -463,11 +463,11 @@ function card(p){
 }
 
 /* ---------- the daily candle chart ---------- */
-var CHART_FRAMES={live:['مباشر','شمعة ٥ دقايق'],daily:['يومي','جلسة'],weekly:['أسبوعي','شمعة أسبوعية'],monthly:['شهري','شمعة شهرية']};
+var CHART_FRAMES={live:['مباشر','شمعة 5 دقايق'],daily:['يومي','جلسة'],weekly:['أسبوعي','شمعة أسبوعية'],monthly:['شهري','شمعة شهرية']};
 var chartFrame=marketOpen()?'live':'daily';
 function frameUnit(tf,n){
   if(tf!=='live')return n+' '+CHART_FRAMES[tf][1];
-  return n===1?'شمعة واحدة':(n===2?'شمعتين':(n<=10?n+' شموع':n+' شمعة'))+' ٥ دقايق';
+  return n===1?'شمعة واحدة':(n===2?'شمعتين':(n<=10?n+' شموع':n+' شمعة'))+' 5 دقايق';
 }
 try{var storedFrame=localStorage.getItem('deepmissr.chart.frame');if(Object.hasOwn(CHART_FRAMES,storedFrame))chartFrame=storedFrame;}catch(_){}
 
@@ -560,7 +560,7 @@ function liveDetail(info){
   var lag=liveAgeMin();
   if(lag!=null&&liveState.date===cairoToday()&&marketOpen())out.push("الفيد متأخر ~"+lag+" دقيقة");
   if(liveState.date!==cairoToday())out.push("السوق مقفول، دي جلسة "+arDate(liveState.date));
-  out.push("الشموع من لقطات البورصة اللي بتتكتب كل ~١٥ دقيقة");
+  out.push("الشموع من لقطات البورصة اللي بتتكتب كل ~15 دقيقة");
   return out.join(" · ");
 }
 function frameBars(b,tf){
@@ -677,12 +677,12 @@ function chartAuto(closed,row,data,tf,price){
     on.sr=pctNear(row.s)||pctNear(row.r);
     on.fibS=data.support.some(function(f){return pctNear(f.p);});
     on.fibR=data.resistance.some(function(f){return pctNear(f.p);});
-    if(on.sr||on.fibS||on.fibR)reason=live?'السعر قريب من مستوى.':((live||usingLive)?'السعر على بُعد ٢٪ أو أقل من المستويات الظاهرة.':'الإغلاق على بُعد ٢٪ أو أقل من المستويات الظاهرة.');
+    if(on.sr||on.fibS||on.fibR)reason=live?'السعر قريب من مستوى.':((live||usingLive)?'السعر على بُعد 2٪ أو أقل من المستويات الظاهرة.':'الإغلاق على بُعد 2٪ أو أقل من المستويات الظاهرة.');
     else if(live)reason='مفيش مستوى قريب.';
     else if(data.rsi[last]!=null && (data.rsi[last]>=70||data.rsi[last]<=30)){
-      on.rsi=true;reason='RSI '+(data.rsi[last]>=70?'عند ٧٠ أو أعلى.':'عند ٣٠ أو أقل.');
+      on.rsi=true;reason='RSI '+(data.rsi[last]>=70?'عند 70 أو أعلى.':'عند 30 أو أقل.');
     }else if(data.ma20[last]!=null&&data.ma50[last]!=null&&close<data.ma20[last]&&close>data.ma50[last]){
-      on.ma=true;reason=(usingLive?'السعر':'الإغلاق')+' تحت متوسط ٢٠ وفوق متوسط ٥٠.';
+      on.ma=true;reason=(usingLive?'السعر':'الإغلاق')+' تحت متوسط 20 وفوق متوسط 50.';
     }
   }
   return {on:on,reason:reason,setup:setup,near:pctNear,warn:warn};
@@ -936,9 +936,9 @@ function drawChart(el){
         }
         layers.forEach(function(t){
           if(!enabled[t[0]])return;
-          if(t[0]==='rsi'){if(!rsiOn)notes.push(done<15?'مؤشر RSI محتاج ١٥ إغلاق على الفريم ده.':'مؤشر RSI غير متاح في النطاق الظاهر.');return;}
+          if(t[0]==='rsi'){if(!rsiOn)notes.push(done<15?'مؤشر RSI محتاج 15 إغلاق على الفريم ده.':'مؤشر RSI غير متاح في النطاق الظاهر.');return;}
           if(t[0]==='events' && done>=21 && event.bi<0){notes.push('مفيش اختراق مطابق على الفريم ده.');return;}
-          if(t[0]==='ma' && done>=20){if(done<50)notes.push('متوسط ٥٠ محتاج ٥٠ شمعة مقفولة على الفريم ده.');return;}
+          if(t[0]==='ma' && done>=20){if(done<50)notes.push('متوسط 50 محتاج 50 شمعة مقفولة على الفريم ده.');return;}
           if(t[0]==='ma' ? !curves.length : !lines.some(function(l){return l.layer===t[0];}))missing.push(t[1]);
         });
         var pad=(hi-lo)*.070||hi*.014;
@@ -969,7 +969,7 @@ function drawChart(el){
         });
         var marks=[];
         if(enabled.events&&!liveFrame){
-          [[event.bi,'١','#79BFFF'],[event.ci,'٢','#46DAA8']].forEach(function(m){
+          [[event.bi,'1','#79BFFF'],[event.ci,'2','#46DAA8']].forEach(function(m){
             if(m[0]<a||m[0]>z)return;
             var xx=x(m[0]), yy=Math.max(top+8,y(b[m[0]][2])-11);
             if(marks.length && Math.hypot(xx-marks[0].x,yy-marks[0].y)<17)yy=marks[0].y+17<=bottom?marks[0].y+17:marks[0].y-17;
@@ -1052,13 +1052,13 @@ var TAB = "confirmed", showAll = false;
 function defsBlock(){
   return '<div class="block"><h3>التعريفات</h3>'
     + '<p style="font-size:13px;line-height:1.9">'
-    + 'الاختراق: إغلاق فوق أعلى ٢٠ جلسة اللي قبله. · الشمعة الخضرا: الإغلاق أكبر من أو يساوي الافتتاح. · '
+    + 'الاختراق: إغلاق فوق أعلى 20 جلسة اللي قبله. · الشمعة الخضرا: الإغلاق أكبر من أو يساوي الافتتاح. · '
     + 'التأكيد: الشمعة اللي بعد الاختراق خضرا وتقفل فوق المستوى وأدناها ما ينزلش تحته. · '
     + 'الحالة بتبطل لو أي إغلاق رجع تحت المستوى.<br>'
-    + '«قرب» = المسافة ٢٪ أو أقل من المستوى. · «لمس» = أعلى أو أدنى سعر في الجلسة وصل للمستوى في حدود ٠.٥٪ منه.<br>'
-    + 'القناص بيجيب الفرص الجاهزة: لازم السهم يكون جه للمستوى من مسافة ١٪ على الأقل (إغلاق الجلسة اللي قبلها)، ولمسه، وسابه — '
-    + '«اخترق» = إغلاق فوق المقاومة، و«ارتد» = لمس الدعم وقفل فوقه بـ١٪ على الأقل بشمعة خضرا.<br>'
-    + 'المستويات اللي بنحسب عليها هي نفس قمم وقيعان المحرك (آخر ٦ شهور)، وبنسيب بس اللي اتلمس ٣ مرات على الأقل. '
+    + '«قرب» = المسافة 2٪ أو أقل من المستوى. · «لمس» = أعلى أو أدنى سعر في الجلسة وصل للمستوى في حدود 0.5٪ منه.<br>'
+    + 'القناص بيجيب الفرص الجاهزة: لازم السهم يكون جه للمستوى من مسافة 1٪ على الأقل (إغلاق الجلسة اللي قبلها)، ولمسه، وسابه — '
+    + '«اخترق» = إغلاق فوق المقاومة، و«ارتد» = لمس الدعم وقفل فوقه بـ1٪ على الأقل بشمعة خضرا.<br>'
+    + 'المستويات اللي بنحسب عليها هي نفس قمم وقيعان المحرك (آخر 6 شهور)، وبنسيب بس اللي اتلمس 3 مرات على الأقل. '
     + 'الفوليوم مش شرط دخول، بس بنعرضه جانب كل سهم.</p></div>';
 }
 
@@ -1146,7 +1146,7 @@ function rulePanel(si){
     h += '<p class="sub">آخر شمعة يومية هي شمعة الاختراق، ولسه مفيش تأكيد.</p>';
     h += wait.length ? wait.map(function(s){return waitCard(s,SY[s]);}).join('') : emptyBox();
   } else if(TAB==="watch"){
-    h += '<p class="sub">قرب من دعم أو مقاومة بمسافة ٢٪ أو أقل، ولسه مالمسش المستوى في آخر جلسة.</p>';
+    h += '<p class="sub">قرب من دعم أو مقاومة بمسافة 2٪ أو أقل، ولسه مالمسش المستوى في آخر جلسة.</p>';
     var w = showAll ? watch : watch.slice(0,12);
     h += w.length ? w.map(function(s){return levelRow(s,SY[s]);}).join('') : emptyBox();
     if(watch.length>12 && !showAll) h += '<p class="sub"><span class="chip" data-more="1">شوف الـ'+watch.length+' كلهم</span></p>';
@@ -1280,10 +1280,10 @@ function viewStock(sym){
 
   var RL = ruleLevels(sym), L = RL || levels(pick);
   h += '<div class="block"><h3>المستويات</h3>'
-    + lvRow('وقف', L.stop, 'stop', 'أدنى ٥ جلسات − 0.3 × متوسط المدى')
+    + lvRow('وقف', L.stop, 'stop', 'أدنى 5 جلسات − 0.3 × متوسط المدى')
     + lvRow('هدف قريب', L.near, 'near', 'أقرب مقاومة فوق السهم')
     + lvRow('هدف بعيد', L.far, 'far', 'المقاومة اللي بعدها')
-    + lvRow('هدف مضاربي', L.spec, 'spec', 'أول مقاومة أعرض من البعيد بـ٢٪ على الأقل')
+    + lvRow('هدف مضاربي', L.spec, 'spec', 'أول مقاومة أعرض من البعيد بـ2٪ على الأقل')
     + (pick? '<div class="grid" style="margin-top:12px">'+kv('دخول المحرك', px(pick.entry))+kv('وقف المحرك', px(pick.stop))+kv('هدف المحرك', px(pick.t1))+kv('مكسب/مخاطرة', nf(pick.rr,2))+'</div>' : '')
     + '<p class="note">الأهداف مرتبطة بمستويات المقاومة؛ الوقف المحسوب مستقل عن الدعم. اللي مش موجود بيتكتب «مش في بيانات الجلسة» بدل ما يتحسب بالتقدير. مش توصية.</p>'
     + '</div>';
@@ -1374,16 +1374,16 @@ function viewHow(){
   h += '<div class="block"><h3>الشروط اللي بنقيسها</h3>'
     + '<p>كل سهم في القايمة بيعدّي شروط من دول، وكل شرط ليه رقم مقاس على الجلسة:</p>'
     + '<div class="meta" style="margin-top:10px">'
-    + '<span class="m">دعم/مقاومة</span><span class="m">متوسط ٢٠</span><span class="m">متوسط ٥٠</span><span class="m">فيبوناتشي</span><span class="m">ترند</span>'
+    + '<span class="m">دعم/مقاومة</span><span class="m">متوسط 20</span><span class="m">متوسط 50</span><span class="m">فيبوناتشي</span><span class="m">ترند</span>'
     + '</div>'
     + '<p class="note">الأسماء دي زي ما المحرك بيسميها بالحرف، من غير ترجمة ولا تبسيط. عدد الشروط اللي عدّاها السهم ظاهر على الكارت، وتفصيلها جوه صفحته مع الأرقام.</p></div>';
 
   h += '<div class="block"><h3>القاعدة اللي الموقع ماشي عليها</h3>'
-    + '<p style="line-height:1.9">الاختراق: إغلاق فوق أعلى ٢٠ جلسة اللي قبله. والتأكيد: الشمعة اللي بعده خضرا (الإغلاق أكبر من أو يساوي الافتتاح) وتقفل فوق المستوى وأدناها ما ينزلش تحته. لو أي إغلاق رجع تحت المستوى، الحالة بتبطل ومش بتظهر في «دخول مؤكد» تاني.</p>'
-    + '<p style="line-height:1.9">«قرب» = المسافة ٢٪ أو أقل من المستوى. «لمس» = أعلى أو أدنى سعر في الجلسة وصل للمستوى في حدود ٠.٥٪ منه. «اخترق» = إغلاق فوق المقاومة. «ارتد» = لمس الدعم وقفل فوقه. والمستويات نفسها هي قمم وقيعان المحرك في آخر ٦ شهور، وبنسيب بس اللي اتلمس ٣ مرات على الأقل.</p></div>';
+    + '<p style="line-height:1.9">الاختراق: إغلاق فوق أعلى 20 جلسة اللي قبله. والتأكيد: الشمعة اللي بعده خضرا (الإغلاق أكبر من أو يساوي الافتتاح) وتقفل فوق المستوى وأدناها ما ينزلش تحته. لو أي إغلاق رجع تحت المستوى، الحالة بتبطل ومش بتظهر في «دخول مؤكد» تاني.</p>'
+    + '<p style="line-height:1.9">«قرب» = المسافة 2٪ أو أقل من المستوى. «لمس» = أعلى أو أدنى سعر في الجلسة وصل للمستوى في حدود 0.5٪ منه. «اخترق» = إغلاق فوق المقاومة. «ارتد» = لمس الدعم وقفل فوقه. والمستويات نفسها هي قمم وقيعان المحرك في آخر 6 شهور، وبنسيب بس اللي اتلمس 3 مرات على الأقل.</p></div>';
 
   h += '<div class="block"><h3>المستويات الأربعة</h3>'
-    + '<p>الوقف = أدنى سعر في آخر ٥ جلسات ناقص ٠.٣ × متوسط المدى، والهدف القريب = أقرب مقاومة فوق السهم، والبعيد = المقاومة اللي بعدها، والمضاربي = أول مقاومة أعرض من البعيد بـ٢٪ على الأقل (ولو مفيش، أعلى سعر في سنة). الأربعة محسوبين عندنا من نفس مستويات المحرك، واللي مش موجود في البيانات بيتكتب «مش في بيانات الجلسة» بدل ما يتحسب بالتقدير.</p></div>';
+    + '<p>الوقف = أدنى سعر في آخر 5 جلسات ناقص 0.3 × متوسط المدى، والهدف القريب = أقرب مقاومة فوق السهم، والبعيد = المقاومة اللي بعدها، والمضاربي = أول مقاومة أعرض من البعيد بـ2٪ على الأقل (ولو مفيش، أعلى سعر في سنة). الأربعة محسوبين عندنا من نفس مستويات المحرك، واللي مش موجود في البيانات بيتكتب «مش في بيانات الجلسة» بدل ما يتحسب بالتقدير.</p></div>';
 
   var mvh=S.movers, snapNh=(S.snap&&S.snap.EGX_SNAPSHOT_PRICES)?Object.keys(S.snap.EGX_SNAPSHOT_PRICES).length:0;
   if(mvh&&mvh.market){
@@ -1401,7 +1401,7 @@ function viewHow(){
   }
 
   h += '<div class="block"><h3>الأرقام منين</h3>'
-    + '<p>أسعار وتداول من لقطة البورصة المصرية بعد كل جلسة، والأسعار اللحظية بتتأخر حوالي ١٥ دقيقة عن السوق. قائمة الشرعية من قائمة بوبيان كابيتال.</p>'
+    + '<p>أسعار وتداول من لقطة البورصة المصرية بعد كل جلسة، والأسعار اللحظية بتتأخر حوالي 15 دقيقة عن السوق. قائمة الشرعية من قائمة بوبيان كابيتال.</p>'
     + '<p class="note">لقطة البيانات: '+esc(s? arDate(s.SNIPER_LAST_DATE):'—')+(s&&s.SNIPER_AT? ' · '+esc(s.SNIPER_AT):'')+'</p></div>';
 
   h += '<div class="block"><h3>مهم</h3>'
