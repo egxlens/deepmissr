@@ -139,11 +139,16 @@
   .chart svg{display:block; width:100%; pointer-events:none}
   .chart-plot{touch-action:pan-y; overflow:hidden; cursor:grab; direction:ltr; user-select:none}
   .chart-plot:active{cursor:grabbing}
-  .chart-frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(65px,100%),1fr));gap:6px;margin:2px 0 9px}
+  .chart-frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(58px,100%),1fr));gap:6px;margin:2px 0 9px}
   .chart-frames button{min-height:42px;min-width:0;color:#B6C6DD;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:4px;font:inherit;font-size:13px}
   .chart-frames button[aria-pressed=true]{border-color:var(--amber);color:var(--amber);font-weight:800}
   .chart-frames button:disabled{opacity:.55}
   .chart-frame-note{color:#B6C6DD;text-align:center;font-size:11px;margin:0 0 3px}
+  .chart-live{color:var(--amber);text-align:center;font-size:11.5px;font-weight:800;margin:0 0 2px;line-height:1.6}
+  .chart-live-sub{color:#8FA0B8;text-align:center;font-size:10.5px;margin:0 0 5px;line-height:1.65}
+  .chart-chip.is-off{opacity:.42}
+  .chart-viewport.is-compact .chart-live{order:-2}
+  .chart-viewport.is-compact .chart-live-sub{order:-1}
   .chart-viewport.is-compact .chart-frames{order:-4}
   .chart-viewport.is-compact .chart-frame-note{order:-3}
   .chart-viewport.is-compact .chart-mode{order:-2}
@@ -456,9 +461,101 @@ function card(p){
 }
 
 /* ---------- the daily candle chart ---------- */
-var CHART_FRAMES={daily:['يومي','جلسة'],weekly:['أسبوعي','شمعة أسبوعية'],monthly:['شهري','شمعة شهرية']};
+var CHART_FRAMES={daily:['يومي','جلسة'],weekly:['أسبوعي','شمعة أسبوعية'],monthly:['شهري','شمعة شهرية'],live:['مباشر','شمعة ٥ دقايق']};
 var chartFrame='daily';
+function frameUnit(tf,n){
+  if(tf!=='live')return n+' '+CHART_FRAMES[tf][1];
+  return n===1?'شمعة واحدة':(n===2?'شمعتين':(n<=10?n+' شموع':n+' شمعة'))+' ٥ دقايق';
+}
 try{var storedFrame=localStorage.getItem('deepmissr.chart.frame');if(Object.hasOwn(CHART_FRAMES,storedFrame))chartFrame=storedFrame;}catch(_){}
+
+/* ---------- the live intraday feed ---------- */
+// The recorder publishes one file per session. It starts from the exchange
+// snapshot (open, day high/low so far, last price, cumulative volume) and then
+// appends a sample each time the feed is written, roughly every quarter hour.
+// A sample carries one price, so a five-minute candle that saw no new write has
+// no range: it is drawn as a tick, never as a wide candle.
+var LIVE_FEED="https://egxlens.github.io/app/intraday/candles-";
+var liveState={ok:false,loading:false,date:"",raw:null,built:"",feed:""};
+function hhmm(s){
+  s=String(s||"").replace(/[^0-9:]/g,"");
+  var m=s.match(/^(\d{1,2}):?(\d{2})$/); if(!m)return "";
+  var h=+m[1]; if(h>23)return ""; return pad(h)+":"+m[2];
+}
+function cairoToday(){ var n=cairoNow(); return n.y+"-"+pad(n.m)+"-"+pad(n.d); }
+function marketOpen(){
+  var n=cairoNow(); if(n.wd==="Fri"||n.wd==="Sat")return false;
+  var t=n.hh*60+n.mm; return t>=600 && t<870;
+}
+function tradeDaysBack(n){
+  var d=new Date(cairoToday()+"T00:00:00Z"), out=[];
+  while(out.length<n && out.length<12){
+    var wd=d.getUTCDay();
+    if(wd!==5&&wd!==6)out.push(d.toISOString().slice(0,10));
+    d=new Date(+d-86400000);
+  }
+  return out;
+}
+function fetchIntraday(url){
+  var ctl=("AbortController" in window)?new AbortController():null;
+  var t=ctl?setTimeout(function(){ctl.abort();},9000):null;
+  return fetch(url+("?v="+Date.now()), ctl?{signal:ctl.signal,cache:"no-store"}:{cache:"no-store"})
+    .then(function(r){ if(t)clearTimeout(t); return r.ok?r.json():null; })
+    .catch(function(){ if(t)clearTimeout(t); return null; });
+}
+function loadLive(){
+  var days=tradeDaysBack(6), i=0;
+  function next(){
+    if(i>=days.length){liveState.ok=false;return Promise.resolve(false);}
+    var d=days[i++];
+    return fetchIntraday(LIVE_FEED+d+".json").then(function(j){
+      if(!j||!j.minutes||!j.minutes["5"])return next();
+      liveState.ok=true; liveState.raw=j; liveState.date=j.date||d;
+      liveState.built=j.built_at||""; liveState.feed=j.feed_write||"";
+      return true;
+    });
+  }
+  return next();
+}
+function liveFor(sym){
+  var raw=liveState.raw; if(!raw)return null;
+  var arr=(raw.minutes["5"]||{})[sym]; if(!arr||!arr.length)return null;
+  var snap=arr[0], bars=[], hi=snap.h, lo=snap.l;
+  // The first entry is the session snapshot, not a five-minute candle: its wick
+  // is kept to the open-to-last move so the whole day's range never reads as one bar.
+  bars.push([snap.t, snap.o, Math.max(snap.o,snap.c), Math.min(snap.o,snap.c), snap.c, snap.v||0]);
+  for(var i=1;i<arr.length;i++){
+    var x=arr[i]; bars.push([x.t,x.o,x.h,x.l,x.c,x.v||0]);
+    hi=Math.max(hi,x.h); lo=Math.min(lo,x.l);
+  }
+  return {bars:bars, snap:snap, hi:hi, lo:lo, open:snap.o, last:arr[arr.length-1].t, price:arr[arr.length-1].c};
+}
+function liveAgeMin(){
+  if(!liveState.date)return null;
+  var d=liveState.date.split("-"), n=cairoNow(), base=dayIdx(+d[0],+d[1],+d[2])*1440;
+  var f=hhmm(liveState.feed), t=parseStamp(liveState.built);
+  if(f){var p=f.split(":");base+=(+p[0])*60+(+p[1]);}
+  else if(t){base+=t.hh*60+t.mi;}
+  else return null;
+  return Math.max(0, dayIdx(n.y,n.m,n.d)*1440+n.hh*60+n.mm-base);
+}
+function liveStatus(hasSym){
+  if(liveState.loading && !liveState.ok)return "بنحمّل شموع الجلسة…";
+  if(!liveState.ok)return "مفيش شموع لحظية متاحة — الفريم اليومي فيه آخر جلسة مقفولة.";
+  if(hasSym===false)return "السهم ده مش في فيد الجلسة اللحظية.";
+  var today=cairoToday(), open=marketOpen(), f=hhmm(liveState.feed), lag=liveAgeMin(), out=[];
+  if(liveState.date!==today)out.push("السوق مقفول · دي جلسة "+arDate(liveState.date));
+  else if(!open)out.push("السوق مقفول دلوقتي");
+  if(f)out.push("آخر تحديث "+f);
+  if(lag!=null && liveState.date===today && open)out.push("الفيد متأخر ~"+lag+" دقيقة");
+  return out.join(" · ");
+}
+function liveSubNote(info){
+  if(!liveState.ok)return "";
+  var out=["آخر شمعة "+(info?info.last:"")];
+  out.push("الشموع من لقطات البورصة، واللي من غير كتابة جديدة بتظهر كشرطة");
+  return out.join(" · ");
+}
 function frameBars(b,tf){
   if(tf==='daily')return {b:b,complete:b.length};
   var day=86400000, groups=[], current=null;
@@ -550,34 +647,38 @@ function chartData(b){
     resistance:fib.filter(function(x){return x.p>close;}), ma20:sma(20),ma50:sma(50)};
 }
 
-function chartAuto(closed,row,data,tf){
+function chartAuto(closed,row,data,tf,price){
   var n=closed.length, last=n-1, on={}, reason='مفيش إشارة واضحة على الفريم ده.', setup=null;
-  if(last<0)return {on:on,reason:reason,setup:setup};
-  var close=closed[last][4];
-  var pctNear=function(price){return Number.isFinite(price)&&price>0&&Math.abs(price-close)/price<=.02;};
-  if(tf==='daily' && row.d===closed[last][0] && (row.st==='broke'||row.st==='broke_confirmed') && Number.isFinite(row.lvl)){
+  if(last<0)return {on:on,reason:reason,setup:setup,warn:''};
+  var live=tf==='live';
+  var close=(live && Number.isFinite(price) && price>0) ? price : closed[last][4];
+  var pctNear=function(p){return Number.isFinite(p)&&p>0&&Math.abs(p-close)/p<=.02;};
+  if((tf==='daily'||live) && row.d===closed[last][0] && (row.st==='broke'||row.st==='broke_confirmed') && Number.isFinite(row.lvl)){
     var bi=closed.findIndex(function(c){return c[0]===row.bd;}), ci=closed.findIndex(function(c){return c[0]===row.cd;});
     var confirmed=row.st==='broke_confirmed';
     if(bi>=0 && (confirmed ? ci===bi+1 && closed.slice(ci).every(function(c){return c[4]>=row.lvl;}) : bi===last))
       setup={bi:bi,ci:confirmed?ci:-1,breakout:row.lvl};
-  }else if(tf!=='daily' && data.bi>=0 && (data.bi===last || data.ci===last)){
+  }else if(!live && tf!=='daily' && data.bi>=0 && (data.bi===last || data.ci===last)){
     setup={bi:data.bi,ci:data.ci,breakout:data.breakout};
   }
+  var warn='';
   if(setup){
     on.events=on.targets=on.sr=true;
     reason=setup.ci>=0?'الاختراق اتأكد: دي المستويات المرتبطة بيه.':'اختراق لسه مستني تأكيد: دي المستويات المرتبطة بيه.';
+    if(live && close<setup.breakout)warn='السعر دلوقتي تحت مستوى الاختراق؛ الاختراق بيبطل بقفل يومي تحته.';
   }else{
     on.sr=pctNear(row.s)||pctNear(row.r);
     on.fibS=data.support.some(function(f){return pctNear(f.p);});
     on.fibR=data.resistance.some(function(f){return pctNear(f.p);});
-    if(on.sr||on.fibS||on.fibR)reason='الإغلاق على بُعد ٢٪ أو أقل من المستويات الظاهرة.';
+    if(on.sr||on.fibS||on.fibR)reason=live?'السعر على بُعد ٢٪ أو أقل من المستويات الظاهرة.':'الإغلاق على بُعد ٢٪ أو أقل من المستويات الظاهرة.';
+    else if(live)reason='مفيش مستوى قريب من سعر آخر لقطة.';
     else if(data.rsi[last]!=null && (data.rsi[last]>=70||data.rsi[last]<=30)){
       on.rsi=true;reason='RSI '+(data.rsi[last]>=70?'عند ٧٠ أو أعلى.':'عند ٣٠ أو أقل.');
     }else if(data.ma20[last]!=null&&data.ma50[last]!=null&&close<data.ma20[last]&&close>data.ma50[last]){
       on.ma=true;reason='الإغلاق تحت متوسط ٢٠ وفوق متوسط ٥٠.';
     }
   }
-  return {on:on,reason:reason,setup:setup,near:pctNear};
+  return {on:on,reason:reason,setup:setup,near:pctNear,warn:warn};
 }
 var chartChoices=Object.create(null), chartAutoMode=true;
 try{chartAutoMode=localStorage.getItem('deepmissr.chart.layers')!=='manual';}catch(_){}
@@ -594,9 +695,43 @@ function drawChart(el){
       var base=d.bars||[], b=[],total=0,done=0,data,start=0,count=0,frame=0,lastW=0,minCount=1, tf=chartFrame, pick;
       if(base.length<10){el.innerHTML='<p class="note">مفيش شموع كفاية للسهم ده في المصدر.</p>';return;}
       if(!dailyRow||d.session!==dailyRow.d||base[base.length-1][0]!==dailyRow.d)dailyRow={};
+      // On the live frame the levels come from the last closed daily candle; only
+      // the price that the decision is checked against moves with the session.
+      var dailyClosed=base, dailyData=chartData(base), liveInfo=null;
+      var EMPTY={bi:-1,ci:-1,breakout:null,support:[],resistance:[],ma20:[],ma50:[],rsi:[]};
+      var noPick=function(t){return {on:{},reason:t,setup:null,warn:'',near:function(){return false;}};};
+      function liveLevels(){
+        var f=frameLevels(dailyClosed), row=dailyRow&&Number.isFinite(dailyRow.s)?dailyRow:{}, out={};
+        ['s','r','stop','near','far','spec','d','st','lvl','bd','cd'].forEach(function(k){
+          out[k]=(row[k]!=null&&row[k]!==undefined)?row[k]:f[k];
+        });
+        return out;
+      }
+      function applyLive(){
+        liveInfo=liveFor(sym);
+        if(!liveInfo){b=[];total=0;done=0;data=EMPTY;row={};pick=noPick('مفيش شموع لحظية للسهم ده في الفيد.');return;}
+        b=liveInfo.bars; total=b.length;
+        // While the session is open the newest sample is still forming.
+        done=marketOpen()?Math.max(1,total-1):total;
+        data=EMPTY; row=liveLevels();
+        pick=chartAuto(dailyClosed,row,dailyData,'live',liveInfo.price);
+      }
       function selectFrame(next){
         tf=chartFrame=next;
         try{localStorage.setItem('deepmissr.chart.frame',next);}catch(_){}
+        if(tf==='live'){
+          if(liveState.ok)applyLive(); else {b=[];total=0;done=0;data=EMPTY;row={};pick=noPick('بنحمّل شموع الجلسة…');}
+          start=0;count=total;minCount=Math.min(2,Math.max(1,total));
+          if(!liveState.ok&&!liveState.loading){
+            liveState.loading=true;
+            loadLive().then(function(){
+              liveState.loading=false;
+              if(!el.isConnected||tf!=='live')return;
+              applyLive();start=0;count=total;minCount=Math.min(2,Math.max(1,total));queue();
+            });
+          }
+          return;
+        }
         var g=frameBars(base,tf);b=g.b;done=g.complete;total=b.length;
         var closed=b.slice(0,done);data=chartData(closed);row=tf==='daily'?dailyRow:frameLevels(closed);
         pick=chartAuto(closed,row,data,tf);
@@ -605,8 +740,10 @@ function drawChart(el){
       selectFrame(tf);
       el.innerHTML='<div class="chart-viewport"><div class="chart-frames" aria-label="الإطار الزمني">'
         +Object.keys(CHART_FRAMES).map(function(k){return '<button type="button" data-timeframe="'+k+'" aria-pressed="'+(k===tf)+'">'+CHART_FRAMES[k][0]+'</button>';}).join('')
-        +'<button type="button" disabled title="فريم الساعة لسه غير مفعّل">ساعة · غير متاح</button></div>'
-        +'<p class="chart-frame-note">فريم الساعة لسه غير مفعّل</p>'
+        +'<button type="button" disabled title="فريم الساعة لسه في نسخة لوحده">ساعة</button></div>'
+        +'<p class="chart-frame-note">فريم الساعة لسه في نسخة لوحده</p>'
+        +'<p class="chart-live" aria-live="polite" hidden></p>'
+        +'<p class="chart-live-sub" hidden></p>'
         +'<label class="chart-mode"><input type="checkbox" role="switch" data-auto'+(chartAutoMode?' checked':'')+'>تلقائي</label>'
         +'<p class="chart-mode-note" aria-live="polite"></p>'
         +'<div class="chart-plot" tabindex="0" aria-label="شارت الشموع: الأسهم يمين وشمال للتحريك، زائد وناقص للتكبير والتصغير"></div>'
@@ -706,20 +843,48 @@ function drawChart(el){
       }
       function paint(){
         fit();
+        if(!el.querySelector('.chart-layers'))return;
+        var liveFrame=tf==='live';
+        var liveEl=el.querySelector('.chart-live'), liveSubEl=el.querySelector('.chart-live-sub');
+        if(liveEl){liveEl.hidden=!liveFrame;if(liveFrame)liveEl.textContent=liveStatus(!!liveInfo);}
+        if(liveSubEl){liveSubEl.hidden=!liveFrame;if(liveFrame)liveSubEl.textContent=liveSubNote(liveInfo);}
+        el.querySelectorAll('input[data-layer]').forEach(function(inp){
+          var off=liveFrame&&(inp.dataset.layer==='ma'||inp.dataset.layer==='rsi');
+          inp.disabled=off;
+          if(inp.closest('label'))inp.closest('label').classList.toggle('is-off',off);
+        });
         var enabled=chartAutoMode?pick.on:manual;
+        if(liveFrame){enabled={sr:!!enabled.sr,events:!!enabled.events,targets:!!enabled.targets,fibS:!!enabled.fibS,fibR:!!enabled.fibR,ma:false,rsi:false};}
         var event=chartAutoMode?(pick.setup||{bi:-1,ci:-1,breakout:null}):data;
         var modeNote=el.querySelector('.chart-mode-note');
         el.querySelector('.chart-layers').hidden=chartAutoMode;
         modeNote.hidden=!chartAutoMode;
-        if(modeNote.textContent!==pick.reason)modeNote.textContent=pick.reason;
+        var modeText=pick.reason+(pick.warn?' '+pick.warn:'');
+        if(modeNote.textContent!==modeText)modeNote.textContent=modeText;
+        if(!total){
+          plot.innerHTML='';range.textContent='';legend.innerHTML='';
+          el.querySelectorAll('[data-move]').forEach(function(bt){bt.disabled=true;});
+          return;
+        }
         var a=Math.round(start), n=cap(Math.round(count),minCount,total-a), z=a+n-1;
         var visible=b.slice(a,z+1), gxy=geometry(), w=gxy.w;
-        var rsiPts=enabled.rsi?data.rsi.slice(a,z+1):[], rsiOn=rsiPts.some(Number.isFinite);
+        var rsiPts=(enabled.rsi&&!liveFrame)?data.rsi.slice(a,z+1):[], rsiOn=rsiPts.some(Number.isFinite);
         var rsiSize=rsiOn?73:0;
         lastW=w;var h=(gxy.narrow?198:(full?Math.max(330,Math.min(560,Math.round(innerHeight*(rsiOn?.48:.55)))):266))+rsiSize,
             left=gxy.l,right=gxy.r,top=22,bottom=h-31-rsiSize,span=right-left;
         var rsiLabel=rsiOn?{c:'#FEBB81',n:'RSI 14',p:rsiPts.filter(Number.isFinite).at(-1)}:null;
         var lo=Math.min.apply(null,visible.map(function(c){return c[3];})), hi=Math.max.apply(null,visible.map(function(c){return c[2];}));
+        var dayLines=[];
+        if(liveFrame&&liveInfo){
+          dayLines=[{p:liveInfo.hi,n:'أعلى اليوم (تراكمي)',c:'#8FA0B8'},{p:liveInfo.lo,n:'أدنى اليوم (تراكمي)',c:'#8FA0B8'}];
+          dayLines.forEach(function(l){lo=Math.min(lo,l.p);hi=Math.max(hi,l.p);});
+          // Keep the levels that bracket the session's own range on screen; levels
+          // further out stay in the key instead of squashing the price action.
+          var livePx=liveInfo.price, band=Math.max(livePx*.03, liveInfo.hi-liveInfo.lo);
+          [row.s,row.r,row.lvl].forEach(function(p){
+            if(Number.isFinite(p)&&p>0&&Math.abs(p-livePx)<=band){lo=Math.min(lo,p);hi=Math.max(hi,p);}
+          });
+        }
         var lines=[], curves=[], missing=[], notes=[];
         function add(layer,p,n,c){if(Number.isFinite(p)&&p>0)lines.push({layer:layer,p:p,n:n,c:c});}
         if(enabled.fibS)data.support.forEach(function(f){if(chartAutoMode&&!pick.near(f.p))return;add('fibS',f.p,'دعم فيبو '+f.k,'#CFA8FF');});
@@ -730,7 +895,7 @@ function drawChart(el){
         }
         if(enabled.events)add('events',event.breakout,'اختراق','#79BFFF');
         if(enabled.targets){add('targets',row.stop,'وقف','#FF8B96');add('targets',row.near,'هدف قريب','#4AE0A7');add('targets',row.far,'هدف بعيد','#7FE4BB');add('targets',row.spec,'هدف مضاربي','#9CA2FF');}
-        if(enabled.ma){
+        if(enabled.ma&&!liveFrame){
           [[20,data.ma20,'#75DCFF'],[50,data.ma50,'#F1AE7E']].forEach(function(t){
             var points=t[1].slice(a,z+1);
             if(!points.some(Number.isFinite))return;
@@ -757,6 +922,10 @@ function drawChart(el){
           s.push('<text x="'+(left-5)+'" y="'+f(y(val)+4)+'" text-anchor="end" fill="#B6C6DD" font-size="10">'+px(val)+'</text>');
         }
         shown.forEach(function(l){var yy=f(y(l.p));s.push('<line x1="'+left+'" x2="'+right+'" y1="'+yy+'" y2="'+yy+'" stroke="'+l.c+'" stroke-dasharray="4 3" opacity=".86"/>');});
+        dayLines.forEach(function(l){
+          var yy=f(y(l.p));
+          s.push('<line x1="'+left+'" x2="'+right+'" y1="'+yy+'" y2="'+yy+'" stroke="'+l.c+'" stroke-dasharray="1 4" opacity=".95"/>');
+        });
         visible.forEach(function(c,i){
           var xx=x(a+i), col=c[4]>=c[1]?'#46DAA8':'#F87585', bw=cap(span/n*.65,1,8), yy=y(Math.max(c[1],c[4]));
           if(a+i>=done)s.push('<g opacity=".48" stroke-dasharray="2 2">');
@@ -764,12 +933,17 @@ function drawChart(el){
           s.push('<rect x="'+f(xx-bw/2)+'" y="'+f(yy)+'" width="'+bw+'" height="'+Math.max(1,y(Math.min(c[1],c[4]))-yy)+'" fill="'+col+'"/>');
           if(a+i>=done)s.push('</g>');
         });
-        curves.forEach(function(t){
-          var pts=t.pts.map(function(p,i){return Number.isFinite(p)?f(x(a+i))+','+f(y(p)):'';}).filter(Boolean).join(' ');
+        // Samples between feed writes carry one price each, so the closes are joined
+        // into a path: the movement is readable without inventing a candle range.
+        if(liveFrame&&visible.length>1){
+          var path=visible.map(function(c,i){return f(x(a+i))+','+f(y(c[4]));}).join(' ');
+          s.push('<polyline points="'+path+'" stroke="#9FB2CC" stroke-width="1.3" fill="none" opacity=".8"/>');
+        }
+        curves.forEach(function(t){          var pts=t.pts.map(function(p,i){return Number.isFinite(p)?f(x(a+i))+','+f(y(p)):'';}).filter(Boolean).join(' ');
           s.push('<polyline points="'+pts+'" stroke="'+t.c+'" stroke-width="1.6" fill="none"/>');
         });
         var marks=[];
-        if(enabled.events){
+        if(enabled.events&&!liveFrame){
           [[event.bi,'١','#79BFFF'],[event.ci,'٢','#46DAA8']].forEach(function(m){
             if(m[0]<a||m[0]>z)return;
             var xx=x(m[0]), yy=Math.max(top+8,y(b[m[0]][2])-11);
@@ -804,16 +978,37 @@ function drawChart(el){
           s.push('<text x="'+d[1]+'" y="'+(h-8)+'" text-anchor="'+d[2]+'" fill="#B6C6DD" font-size="10">'+esc(arDate(b[d[0]][0]))+'</text>');
         });
         plot.innerHTML=s.join('')+'</svg>';
-        range.textContent=arDate(b[a][0])+(z>a?' إلى '+arDate(b[z][0]):'')+' · '+n+' '+CHART_FRAMES[tf][1]+(z>=done?' · آخر شمعة غير مكتملة':'');
+        range.textContent=arDate(b[a][0])+(z>a?' إلى '+arDate(b[z][0]):'')+' · '+frameUnit(tf,n)+(z>=done?' · آخر شمعة غير مكتملة':'');
         el.querySelector('[data-move=in]').disabled=count<=minCount+.01;
         el.querySelector('[data-move=out]').disabled=count>=total-.01;
         el.querySelector('[data-move=back]').disabled=start<=.01;
         el.querySelector('[data-move=forward]').disabled=start+count>=total-.01;
-        legend.innerHTML=lines.concat(curves,rsiLabel?[rsiLabel]:[]).map(function(l){return '<span class="chart-key"><i style="--accent:'+l.c+'"></i>'+'<span class="label">'+esc(l.n)+'</span> <b class="n">'+px(l.p)+'</b>'+((l.layer && shown.indexOf(l)<0)?' <small>خارج النطاق</small>':'')+'</span>';}).join('')
-          +(enabled.events && event.bi>=0?'<span class="chart-key">① '+esc(arDate(b[event.bi][0]))+(event.ci>=0?' · ② '+esc(arDate(b[event.ci][0])):'')+'</span>':'')
+        legend.innerHTML=lines.concat(curves,rsiLabel?[rsiLabel]:[],dayLines).map(function(l){return '<span class="chart-key"><i style="--accent:'+l.c+'"></i>'+'<span class="label">'+esc(l.n)+'</span> <b class="n">'+px(l.p)+'</b>'+((l.layer && shown.indexOf(l)<0)?' <small>خارج النطاق</small>':'')+'</span>';}).join('')
+          +(enabled.events && event.bi>=0 && !liveFrame?'<span class="chart-key">① '+esc(arDate(b[event.bi][0]))+(event.ci>=0?' · ② '+esc(arDate(b[event.ci][0])):'')+'</span>':'')
+          +(liveFrame && pick.setup && row.bd?'<span class="chart-key">اختراق '+esc(arDate(row.bd))+' · المستويات من آخر جلسة مقفولة</span>':'')
           +(missing.length?'<p class="note chart-data-missing">مفيش مستويات أو بيانات كفاية على الفريم ده: '+esc(missing.join('، '))+'</p>':'')
           +(notes.length?'<p class="note">'+esc(notes.join(' '))+'</p>':'');
       }
+      function refreshLive(){
+        if(tf!=='live')return;
+        var atEnd=start+count>=total-.01;
+        loadLive().then(function(){
+          if(!el.isConnected||tf!=='live')return;
+          applyLive();
+          minCount=Math.min(2,Math.max(1,total));
+          count=cap(count,minCount,Math.max(minCount,total));
+          start=atEnd?Math.max(0,total-count):cap(start,0,Math.max(0,total-count));
+          queue();
+        });
+      }
+      el._liveRefresh=refreshLive;
+      // The feed is written about every quarter hour, so a five-minute re-read is
+      // enough to pick up each new sample without touching the page.
+      var liveTimer=setInterval(function(){
+        if(!el.isConnected||tf!=='live'||document.hidden)return;
+        refreshLive();
+      },300000);
+      window.addEventListener('hashchange',function(){clearInterval(liveTimer);},{once:true});
       paint();
     })
     .catch(function(){el.innerHTML='<p class="note">الشارت مش متاح دلوقتي.</p>';});
@@ -1017,7 +1212,7 @@ function viewStock(sym){
   h += '<div class="block"><h3>شارت آخر ٦ شهور</h3>'
     + '<a class="open-chart" href="#/chart/'+esc(sym)+'">افتح الشارت على شاشة كاملة ↗</a>'
     + '<div class="chart" data-sym="'+esc(sym)+'"></div>'
-    + '<p class="note">كبّر بإصبعين، واسحب يمين أو شمال. أزرار الطبقات مستقلة، والدوائر بتحدد شموع الاختراق والتأكيد تاريخيًا، مش فرصة سارية.</p></div>';
+    + '<p class="note">كبّر بإصبعين، واسحب يمين أو شمال. الطبقات بتتظبط تلقائيًا على اللي يستاهل الرسم؛ ولو قفلت «تلقائي» بترجع لأزرار الطبقات تحت الشارت. الدوائر بتحدد شموع الاختراق والتأكيد تاريخيًا، مش فرصة سارية.</p></div>';
 
   var x = symRow(sym);
   h += '<div class="block"><h3>حالة القاعدة</h3>';
