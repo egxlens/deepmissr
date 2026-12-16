@@ -1,7 +1,7 @@
 {
  "errors": {},
- "generated": "2026-12-16T00:45:27Z",
- "method": "swing highs 2/2 over 126 sessions + 21-session classic pivot; far = next resistance above t1, spec = next resistance above far else 1y high",
+ "generated": "2026-12-16T00:48:05Z",
+ "method": "swing highs 2/2 over 126 sessions + 21-session classic pivot; far = next resistance above t1; spec = first resistance at least 2% above far, else the 1y high, else none",
  "session": "2026-12-15",
  "source": "yahoo chart SYM.CA 1y daily, last bar replaced by the exchange snapshot row",
  "symbols": {
@@ -21,7 +21,7 @@
     18.9
    ],
    "res0": 15.9,
-   "spec": 16.753,
+   "spec": 17.8,
    "spec_src": "resistance",
    "sup": [
     14.81,
@@ -47,7 +47,7 @@
     0.79
    ],
    "res0": 0.55,
-   "spec": 0.562,
+   "spec": 0.588,
    "spec_src": "resistance",
    "sup": [
     0.492,
@@ -73,7 +73,7 @@
     111.2
    ],
    "res0": 99.76,
-   "spec": 104.9,
+   "spec": 107.88,
    "spec_src": "resistance",
    "sup": [
     92.9,
@@ -99,7 +99,7 @@
     6.803
    ],
    "res0": 6.57,
-   "spec": 6.65,
+   "spec": 6.8,
    "spec_src": "resistance",
    "sup": [
     6.16,
@@ -125,7 +125,7 @@
     8.42
    ],
    "res0": 6.97,
-   "spec": 7.2,
+   "spec": 7.64,
    "spec_src": "resistance",
    "sup": [
     6.36,
@@ -151,7 +151,7 @@
     12.97
    ],
    "res0": 11.68,
-   "spec": 11.83,
+   "spec": 12.24,
    "spec_src": "resistance",
    "sup": [
     10.93,
@@ -177,7 +177,7 @@
     588.0
    ],
    "res0": 544.0,
-   "spec": 555.0,
+   "spec": 563.0,
    "spec_src": "resistance",
    "sup": [
     471.01,
@@ -229,7 +229,7 @@
     245.0
    ],
    "res0": 233.0,
-   "spec": 234.9,
+   "spec": 241.0,
    "spec_src": "resistance",
    "sup": [
     205.01,
@@ -254,8 +254,8 @@
     12.39
    ],
    "res0": 12.18,
-   "spec": 12.347,
-   "spec_src": "resistance",
+   "spec": 12.99,
+   "spec_src": "1y-high",
    "sup": [
     11.82,
     11.7,
@@ -280,7 +280,7 @@
     0.369
    ],
    "res0": 0.328,
-   "spec": 0.335,
+   "spec": 0.34,
    "spec_src": "resistance",
    "sup": [
     0.308,
@@ -306,7 +306,7 @@
     118.187
    ],
    "res0": 112.12,
-   "spec": 114.1,
+   "spec": 115.6,
    "spec_src": "resistance",
    "sup": [
     106.51,
@@ -332,7 +332,7 @@
     1.59
    ],
    "res0": 1.46,
-   "spec": 1.48,
+   "spec": 1.51,
    "spec_src": "resistance",
    "sup": [
     1.34,

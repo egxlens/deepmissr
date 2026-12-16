@@ -27,6 +27,7 @@ FEED = "https://egxlens.github.io/app/"
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}.CA?range=1y&interval=1d"
 JINA = "https://r.jina.ai/"
 UA = "Mozilla/5.0 (compatible; deepmissr-levels/1.0)"
+SPEC_GAP = 0.02   # how much wider than the far target a speculative target must be
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "levels.json")
 
@@ -126,7 +127,7 @@ def main():
     out = {"v": 1, "session": session,
            "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "source": "yahoo chart SYM.CA 1y daily, last bar replaced by the exchange snapshot row",
-           "method": "swing highs 2/2 over 126 sessions + 21-session classic pivot; far = next resistance above t1, spec = next resistance above far else 1y high",
+           "method": "swing highs 2/2 over 126 sessions + 21-session classic pivot; far = next resistance above t1; spec = first resistance at least %.0f%% above far, else the 1y high, else none" % (SPEC_GAP * 100),
            "symbols": {}, "errors": {}}
     for p in picks:
         sym = p["sym"]
@@ -141,13 +142,16 @@ def main():
                 up = [x for x in res if x > t1 * 1.0005]
                 if up:
                     far, far_src = up[0], "resistance"
-                up2 = [x for x in res if x > (far or t1) * 1.001]
+                # a speculative target has to be meaningfully wider than the far
+                # one: the first resistance at least SPEC_GAP above it, else the
+                # year's high, else nothing (the card then says so instead).
+                up2 = [x for x in res if far and x >= far * (1 + SPEC_GAP)]
                 if up2:
                     spec, spec_src = up2[0], "resistance"
                 else:
-                    yh = max(b["h"] for b in bars)
-                    if far and yh > far * 1.01:
-                        spec, spec_src = r3(yh), "1y-high"
+                    yh = r3(max(b["h"] for b in bars))
+                    if far and yh >= far * (1 + SPEC_GAP):
+                        spec, spec_src = yh, "1y-high"
             match = bool(res) and t1 is not None and abs(res[0] - t1) <= max(0.011, abs(t1) * 0.004)
             out["symbols"][sym] = {"entry": entry, "t1": t1, "near": t1, "far": far, "spec": spec,
                                    "far_src": far_src, "spec_src": spec_src,
