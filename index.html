@@ -242,7 +242,7 @@
   .navin a.on{color:var(--amber)}
   .err{border:1px solid rgba(255,107,107,.38); background:rgba(255,107,107,.08); border-radius:var(--r); padding:15px; font-size:13px; color:#FFD7D7}
   .empty-next{display:flex; gap:8px; justify-content:center; margin-top:10px}
-  .empty-next a{font-size:12px; color:var(--mut); border:1px solid var(--line); border-radius:999px; padding:7px 12px; min-height:36px; display:inline-flex; align-items:center}
+  .empty-next a{font-size:12px; color:var(--mut); border:1px solid var(--line); border-radius:999px; padding:7px 12px; min-height:40px; display:inline-flex; align-items:center}
   .empty{border:1px dashed rgba(255,255,255,.14); border-radius:var(--r); padding:26px 16px; text-align:center;
     color:var(--mut); font-size:14.5px; font-weight:600; background:rgba(255,255,255,.02); margin:6px 0 4px}
   .snote{border:1px solid var(--line); border-radius:13px; padding:10px 13px; font-size:12px; color:var(--mut);
@@ -1490,7 +1490,8 @@ function render(){
   }
   var m, h, fullRoute=hash.match(/^#\/chart\/([A-Z0-9_]+)$/i);
   document.body.classList.toggle('full-chart',!!fullRoute);
-  if((m = hash.match(/^#\/t\/(confirmed|waiting|watch|sniper)$/))){ TAB = m[1]; showAll = false; }
+  var tabRoute = false;
+  if((m = hash.match(/^#\/t\/(confirmed|waiting|watch|sniper)$/))){ TAB = m[1]; showAll = false; tabRoute = true; }
   if(fullRoute){
     h=viewFullChart(fullRoute[1].toUpperCase());setNav("stock");
   } else if((m = hash.match(/^#\/s\/([A-Z0-9_]+)$/i))){
@@ -1499,7 +1500,7 @@ function render(){
     h = viewLog(); setNav("log");
   } else if(hash === "#/how"){
     h = viewHow(); setNav("how");
-  } else if(hash === "#/" || hash === "#" || hash === ""){
+  } else if(hash === "#/" || hash === "#" || hash === "" || tabRoute){
     h = viewHome(); setNav("home");
   } else {
     h = pageMissing(); setNav("home");
