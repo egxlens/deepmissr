@@ -229,6 +229,8 @@
   .navin a .ic{font-size:17px; line-height:1}
   .navin a.on{color:var(--amber)}
   .err{border:1px solid rgba(255,107,107,.38); background:rgba(255,107,107,.08); border-radius:var(--r); padding:15px; font-size:13px; color:#FFD7D7}
+  .empty-next{display:flex; gap:8px; justify-content:center; margin-top:10px}
+  .empty-next a{font-size:12px; color:var(--mut); border:1px solid var(--line); border-radius:999px; padding:7px 12px; min-height:36px; display:inline-flex; align-items:center}
   .empty{border:1px dashed rgba(255,255,255,.14); border-radius:var(--r); padding:26px 16px; text-align:center;
     color:var(--mut); font-size:14.5px; font-weight:600; background:rgba(255,255,255,.02); margin:6px 0 4px}
   .snote{border:1px solid var(--line); border-radius:13px; padding:10px 13px; font-size:12px; color:var(--mut);
@@ -1135,7 +1137,11 @@ function sniperRow(sym, x){
     + '<span class="d">المستوى '+px(x.lvl)+(x.vr? ' · فوليوم '+nf(x.vr,1)+' مرة':'')+'</span></a>';
 }
 
-function emptyBox(txt){ return '<div class="empty">'+esc(txt||'مفيش حالات النهاردة')+'</div>'; }
+function emptyBox(txt){
+  // An empty tab should tell the reader where the nearest thing to look at is.
+  var extra = '<div class="empty-next"><a href="#/t/watch">تحت المراقبة</a><a href="#/t/sniper">قناص</a><a href="#/log">السجل</a></div>';
+  return '<div class="empty">'+esc(txt||'مفيش حالات النهاردة')+extra+'</div>';
+}
 
 function rulePanel(si){
   var h = '';
