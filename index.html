@@ -1226,6 +1226,12 @@ function notFound(sym){
     +'<p class="note">الكود <b class="code">'+esc(sym)+'</b> مش موجود في جلسة '+esc(arDate(sessionInfo().date))+' ومفيش له مستويات محسوبة. راجع الكود، أو ارجع للقايمة.</p>'
     +'<p><a class="open-chart" href="#/">كل الأسهم</a></p></div>';
 }
+function pageMissing(){
+  return '<a class="back" href="#/">→ رجوع للقايمة</a>'
+    +'<div class="block"><h3>الصفحة مش موجودة</h3>'
+    +'<p class="note">اللينك ده مش بيوصل لصفحة في الموقع. من هنا تقدر ترجع للأسهم أو للسجل.</p>'
+    +'<p><a class="open-chart" href="#/">كل الأسهم</a></p></div>';
+}
 function viewStock(sym){
   if(!knownSym(sym)) return notFound(sym);
   var p = priceRow(sym), pick = findPick(sym), lv = liveRow(sym);
@@ -1459,8 +1465,10 @@ function render(){
     h = viewLog(); setNav("log");
   } else if(hash === "#/how"){
     h = viewHow(); setNav("how");
-  } else {
+  } else if(hash === "#/" || hash === "#" || hash === ""){
     h = viewHome(); setNav("home");
+  } else {
+    h = pageMissing(); setNav("home");
   }
   app.innerHTML = h;
   // Each route gets its own title so a shared link or a tab reads as that page.
