@@ -42,6 +42,6 @@ jobs:
           fi
           git config user.name "levels-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add levels.json setups.json
+          git add levels.json setups.json bars
           git commit -m "levels and rule lists: refresh for $(python -c "import json;print(json.load(open('levels.json'))['session'])")"
           git push

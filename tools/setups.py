@@ -37,11 +37,12 @@ import levels as L
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'setups.json')
+BARS_DIR = os.path.join(HERE, '..', 'bars')
 
 NEAR_PCT = 2.0        # «قرب» = 2% or less
 TOUCH_PCT = 0.5       # «لمس» = reached within 0.5% of the level
-APPROACH_PCT = 0.0    # literal reading: no minimum approach distance
-BOUNCE_PCT = 0.0      # literal reading: «ارتد» = touched the support and closed above it
+APPROACH_PCT = 1.0    # the stock came to the level: previous close at least 1% away
+BOUNCE_PCT = 1.0      # «ارتد» = closed at least 1% back above the support, on a green candle
 MAX_AGE = 5           # a confirmed setup stays on the list this many sessions
 SPEC_GAP = 0.02
 
@@ -169,7 +170,7 @@ def analyse(sym, raw, feed_row, session, name, sector):
         rejected = last['c'] >= sup0 * (1 + BOUNCE_PCT / 100)
         prev_touch = (prev['l'] <= sup0 * (1 + TOUCH_PCT / 100)
                       and prev['c'] >= sup0 * (1 + BOUNCE_PCT / 100) and prev['c'] >= prev['o'])
-        if touched == 'sup' and rejected:
+        if touched == 'sup' and rejected and green:
             state, level = 'bounced', r3(sup0)
         elif prev_touch and green and last['c'] > prev['c'] and abs(b[-3]['c'] - sup0) / sup0 * 100 >= APPROACH_PCT:
             state, level, confirmDate = 'bounced_confirmed', r3(sup0), last['d']
@@ -205,6 +206,12 @@ def main():
                 bars[sym] = res
     print('bars for %d of %d symbols in %.0fs' % (len(bars), len(syms), time.time() - t0))
 
+    if not os.path.isdir(BARS_DIR):
+        os.makedirs(BARS_DIR)
+    for old in os.listdir(BARS_DIR):
+        if old.endswith('.json'):
+            os.remove(os.path.join(BARS_DIR, old))
+
     symbols, confirmed, waiting, watch, sniper = {}, [], [], [], []
     for sym in syms:
         raw = bars.get(sym)
@@ -215,6 +222,12 @@ def main():
         if not e:
             continue
         symbols[sym] = e
+        clean_bars = clean(raw, row, session)[-126:]
+        with open(os.path.join(BARS_DIR, sym + '.json'), 'w', encoding='utf-8') as bf:
+            bf.write(json.dumps({'sym': sym, 'session': session,
+                                 'bars': [[x['d'], round(x['o'], 4), round(x['h'], 4),
+                                           round(x['l'], 4), round(x['c'], 4), int(x['v'])]
+                                          for x in clean_bars]}, ensure_ascii=False))
         st = e['st']
         if st == 'broke_confirmed':
             confirmed.append(sym)
