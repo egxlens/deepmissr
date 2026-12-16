@@ -954,7 +954,11 @@ function drawChart(el){
         var shown=lines.filter(function(l){return l.p>=lo && l.p<=hi;});
         var x=function(i){return left+(i-a+.5)*span/n;}, y=function(p){return top+(hi-p)/(hi-lo)*(bottom-top);};
         var f=function(v){return v.toFixed(2);};
-        var s=['<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="'+h+'" role="img" dir="ltr" aria-label="الأسعار والتواريخ في الشارت">'];
+        // A screen reader gets the same facts the eye gets: the range on screen,
+        // the last close and the levels that were drawn.
+        var a11y = 'شارت '+sym+': من '+arDate(b[a][0])+' إلى '+arDate(b[z][0])+', آخر إغلاق '+px(b[z][4]);
+        if(shown.length) a11y += ', المستويات: '+shown.map(function(l){return l.n+' '+px(l.p);}).join(', ');
+        var s=['<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="'+h+'" role="img" dir="ltr" aria-label="'+esc(a11y)+'">'];
         for(var j=0;j<4;j++){
           var val=lo+(hi-lo)*j/3, yy=f(y(val));
           s.push('<line x1="'+left+'" x2="'+right+'" y1="'+yy+'" y2="'+yy+'" stroke="#2B3A50"/>');
