@@ -1444,6 +1444,21 @@ function render(){
     h = viewHome(); setNav("home");
   }
   app.innerHTML = h;
+  // Each route gets its own title so a shared link or a tab reads as that page.
+  var title;
+  if(fullRoute){
+    title = 'شارت '+fullRoute[1].toUpperCase()+' — DEEPMISSR';
+  } else if((m = hash.match(/^#\/s\/([A-Z0-9_]+)$/i))){
+    var ts = m[1].toUpperCase(), tn = nameAr(ts);
+    title = (tn ? tn+' — ' : '')+ts+' — DEEPMISSR';
+  } else if(hash === "#/log"){
+    title = 'السجل — DEEPMISSR';
+  } else if(hash === "#/how"){
+    title = 'طريقة القراءة — DEEPMISSR';
+  } else {
+    title = 'DEEPMISSR — اللي اتحرك، وليه';
+  }
+  if(document.title !== title) document.title = title;
   window.scrollTo(0,0);
   var ch = document.querySelector(".chart[data-sym]");
   if(ch){ setTimeout(function(){ drawChart(ch); }, 0); }
