@@ -1375,11 +1375,14 @@ function viewLog(){
   h += '<h2 class="sec">السجل العلني</h2>';
   h += sessionNote();
   h += '<p class="sub">كل فكرة بتتسجل يوم ما تظهر، وبتتقفل بنتيجتها: وصلت الهدف أو ضربت الوقف. مفيش صف محذوف.</p>';
+  var hitRate = closed.length ? Math.round(tgt/closed.length*100) : null;
   h += '<div class="tiles">'
     + '<div class="tile"><div class="v">'+closed.length+'</div><div class="k">فكرة مقفولة</div></div>'
     + '<div class="tile"><div class="v up">'+tgt+'</div><div class="k">وصلت الهدف</div></div>'
     + '<div class="tile"><div class="v down">'+stp+'</div><div class="k">ضربت الوقف</div></div>'
-    + '</div>';
+    + '<div class="tile"><div class="v">'+(hitRate===null?'—':hitRate+'%')+'</div><div class="k">نسبة اللي وصل للهدف</div></div>'
+    + '</div>'
+    + (closed.length? '' : '<p class="note">لسه مفيش فكرة مقفولة، فنسبة الوصول مش محسوبة بعد. أول ما فكرة تقفل بنتيجتها هتظهر هنا.</p>');
 
   h += '<div class="block"><h3>أفكار لسه شغالة <span style="color:var(--dim);font-size:11.5px">'+open.length+'</span></h3>';
   if(!open.length) h += '<p style="color:var(--mut);font-size:13px">مفيش.</p>';
