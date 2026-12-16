@@ -1,6 +1,6 @@
-# DEEPMISSR
+# ديب مصر (DEEPMISSR)
 
-A phone-first Arabic page for the Egyptian Exchange: each session, the stocks that passed the measured conditions, why each one appeared, and which conditions it passed. Plus a public log of every idea and how it ended.
+محو أمية المتداولين — A phone-first Arabic page for the Egyptian Exchange: each session, the stocks that passed the measured conditions, why each one appeared, and which conditions it passed. Plus a public log of every idea and how it ended.
 
 Static site, no build step. `index.html` is the whole app.
 

@@ -4,17 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07080B">
-<title>DEEPMISSR — اللي اتحرك، وليه</title>
-<meta name="description" content="قراءة يومية لجلسة البورصة المصرية: الأسهم اللي اتحركت، وليه ظهرت، ومستوياتها. الأرقام من لقطة البورصة الرسمية.">
-<meta property="og:title" content="DEEPMISSR — اللي اتحرك، وليه">
-<meta property="og:description" content="قراءة يومية لجلسة البورصة المصرية: الأسهم اللي اتحركت، وليه ظهرت، ومستوياتها.">
+<title>ديب مصر — محو أمية المتداولين</title>
+<meta name="description" content="ديب مصر — محو أمية المتداولين. كل جلسة، الأسهم اللي عدّت شروط القياس، وليه ظهرت، والشروط اللي عدّاها. أرقام من جلسة البورصة المصرية، وسجل علني بالنتايج.">
+<meta property="og:title" content="ديب مصر — محو أمية المتداولين">
+<meta property="og:description" content="ديب مصر — محو أمية المتداولين. كل جلسة، الأسهم اللي عدّت شروط القياس، وليه ظهرت، والشروط اللي عدّاها.">
+<meta property="og:site_name" content="ديب مصر">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_EG">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="كل جلسة، الأسهم اللي عدّت شروط القياس، وليه ظهرت، والشروط اللي عدّاها. أرقام من جلسة البورصة المصرية، وسجل علني بالنتايج.">
-<meta property="og:title" content="DEEPMISSR — اللي اتحرك، وليه">
-<meta property="og:description" content="كل جلسة، الأسهم اللي عدّت شروط القياس، وليه ظهرت، والشروط اللي عدّاها.">
-<meta property="og:type" content="website">
+<meta name="apple-mobile-web-app-title" content="ديب مصر">
 <style>
   :root{
     --bg:#060E1B; --panel:#0C1A2E; --panel2:#112341; --line:rgba(255,255,255,.10);
@@ -63,6 +61,12 @@
   @media (max-width:260px){ .mark{font-size:13px; letter-spacing:.08em} .pill{font-size:10px} .topin{padding:0 8px; gap:6px} }
   .mark{font-weight:900; letter-spacing:.14em; font-size:16.5px; color:#fff; direction:ltr}
   .mark b{color:var(--amber)}
+  /* The product name in Arabic sits beside the wordmark, with what the page is
+     written under it. Same colours and same header, only the name added. */
+  .brand{display:flex; flex-direction:column; line-height:1.15; min-width:0}
+  .brandrow{display:flex; align-items:baseline; gap:7px; min-width:0}
+  .brandrow .nm{font-size:13px; font-weight:900; color:#fff}
+  .brand .sub{font-size:9.5px; color:var(--dim); white-space:nowrap; margin-top:1px; text-align:left}
   .tag{font-size:11.5px; color:var(--dim); margin-inline-start:auto; text-align:left}
   .pill{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--mut);
     border:1px solid var(--line); border-radius:999px; padding:4px 10px; background:rgba(255,255,255,.04)}
@@ -268,7 +272,10 @@
 <body>
 <header class="top">
   <div class="topin">
-    <div class="mark">DEEP<b>MISSR</b></div>
+    <div class="brand">
+      <div class="brandrow"><span class="mark">DEEP<b>MISSR</b></span><span class="nm">ديب مصر</span></div>
+      <div class="sub">محو أمية المتداولين</div>
+    </div>
     <div class="tag" id="sesstag"></div>
   </div>
 </header>
@@ -1517,16 +1524,16 @@ function render(){
   // Each route gets its own title so a shared link or a tab reads as that page.
   var title;
   if(fullRoute){
-    title = 'شارت '+fullRoute[1].toUpperCase()+' — DEEPMISSR';
+    title = 'شارت '+fullRoute[1].toUpperCase()+' — ديب مصر';
   } else if((m = hash.match(/^#\/s\/([A-Z0-9_]+)$/i))){
     var ts = m[1].toUpperCase(), tn = nameAr(ts);
-    title = (tn ? tn+' — ' : '')+ts+' — DEEPMISSR';
+    title = (tn ? tn+' — ' : '')+ts+' — ديب مصر';
   } else if(hash === "#/log"){
-    title = 'السجل — DEEPMISSR';
+    title = 'السجل — ديب مصر';
   } else if(hash === "#/how"){
-    title = 'طريقة القراءة — DEEPMISSR';
+    title = 'طريقة القراءة — ديب مصر';
   } else {
-    title = 'DEEPMISSR — اللي اتحرك، وليه';
+    title = 'ديب مصر — محو أمية المتداولين';
   }
   if(document.title !== title) document.title = title;
   window.scrollTo(0,0);
