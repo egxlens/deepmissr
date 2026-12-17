@@ -247,6 +247,25 @@ def main():
     watch.sort(key=lambda s: min(symbols[s]['rd'] if symbols[s]['rd'] is not None else 99,
                                 symbols[s]['sd'] if symbols[s]['sd'] is not None else 99))
 
+    # The four lists above are recommendations, so they carry Sharia-compliant names
+    # only (Ahmed's rule, 8 Dec 2026: every stock stays visible with its label, but
+    # القناص and our recommendations show compliant stocks). The stock pages and the
+    # `symbols` map stay complete, and each page keeps its label.
+    try:
+        sharia = L.get_json(L.FEED + 'sharia.json?v=%d' % int(time.time()))
+        compliant = set(e['s'] for e in sharia['list'])
+    except Exception as exc:
+        raise SystemExit('no Sharia list, keeping the existing setups.json: %s: %s'
+                         % (type(exc).__name__, exc))
+    dropped = {'confirmed': [s for s in confirmed if s not in compliant],
+               'waiting': [s for s in waiting if s not in compliant],
+               'watch': [s for s in watch if s not in compliant],
+               'sniper': [s for s in sniper if s not in compliant]}
+    confirmed = [s for s in confirmed if s in compliant]
+    waiting = [s for s in waiting if s in compliant]
+    watch = [s for s in watch if s in compliant]
+    sniper = [s for s in sniper if s in compliant]
+
     out = {'v': 1, 'session': session,
            'generated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
            'defs': {'green': 'الإغلاق أكبر من أو يساوي الافتتاح',
@@ -257,6 +276,11 @@ def main():
            'universe': len(bars), 'snapshot_symbols': len(syms),
            'symbols': symbols,
            'lists': {'confirmed': confirmed, 'waiting': waiting, 'watch': watch, 'sniper': sniper},
+           'sharia': {'source': sharia.get('publisher'), 'asof': sharia.get('asof'),
+                      'list_size': len(compliant),
+                      'applied_to': ['confirmed', 'waiting', 'watch', 'sniper'],
+                      'note': 'القوايم دي توصيات، فبتعرض المطابق للشريعة بس. صفحة كل سهم بتفضل بليبلها.',
+                      'filtered_out': dropped},
            'errors': errors}
     if not symbols:
         raise SystemExit('nothing computed, keeping the existing setups.json: %s' % errors)
@@ -264,6 +288,9 @@ def main():
         f.write(json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True) + '\n')
     print('session %s · universe %d · confirmed %d · waiting %d · watch %d · sniper %d'
           % (session, len(symbols), len(confirmed), len(waiting), len(watch), len(sniper)))
+    print('sharia filter (%s, as of %s): dropped %s'
+          % (sharia.get('publisher'), sharia.get('asof'),
+             ', '.join('%s %d' % (k, len(v)) for k, v in dropped.items())))
     print('  confirmed:', ' '.join(confirmed) or '-')
     print('  waiting  :', ' '.join(waiting) or '-')
     print('  watch    :', ' '.join(watch[:20]) or '-')

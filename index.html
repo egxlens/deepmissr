@@ -1187,7 +1187,7 @@ function sniperRow(sym, x){
 function emptyBox(txt){
   // An empty tab should tell the reader where the nearest thing to look at is.
   var extra = '<div class="empty-next"><a href="#/t/watch">تحت المراقبة</a><a href="#/t/sniper">قناص</a><a href="#/log">السجل</a></div>';
-  return '<div class="empty">'+esc(txt||'مفيش حالات النهاردة')+extra+'</div>';
+  return '<div class="empty">'+esc(txt||'مفيش سهم واضح في الفرز الأخير. ده طبيعي، مش كل يوم فيه سيناريو.')+extra+'</div>';
 }
 
 function rulePanel(si){
@@ -1399,6 +1399,24 @@ function viewLog(){
   h += '<h2 class="sec">السجل العلني</h2>';
   h += sessionNote();
   h += '<p class="sub">كل فكرة بتتسجل يوم ما تظهر، وبتتقفل بنتيجتها: وصلت الهدف أو ضربت الوقف. مفيش صف محذوف.</p>';
+  // One honest line about the record itself: the ideas come from the engine's own
+  // ledger, which kept recording every name, compliant or not. The numbers above are
+  // left exactly as the record has them; this only says what the record contains.
+  var ncCount = 0, ncOld = 0, ncNew = 0;
+  if(S.sharia && S.sharia.list && closed.length){
+    var shSet = {};
+    S.sharia.list.forEach(function(e){ shSet[e.s] = 1; });
+    closed.forEach(function(x){
+      if(shSet[x.sym]) return;
+      ncCount++;
+      if((x.d||'') < '2026-12-08') ncOld++; else ncNew++;
+    });
+  }
+  if(ncCount){
+    h += '<p class="note">ملاحظة على الأرقام دي: '+ncCount+' فكرة من '+closed.length+' على أسهم مش مطابقة لقائمة الشريعة'
+      + (ncNew ? '، منها '+ncNew+' اتسجلت بعد قرار الشريعة في ٨ ديسمبر لأن السجل بيسجل كل اللي المحرك رصده' : '، وكلها قبل قرار الشريعة في ٨ ديسمبر')
+      + '. الأرقام فوق زي ما هي، من غير حذف ولا تعديل.</p>';
+  }
   var hitRate = closed.length ? Math.round(tgt/closed.length*100) : null;
   h += '<div class="tiles">'
     + '<div class="tile"><div class="v">'+closed.length+'</div><div class="k">فكرة مقفولة</div></div>'
