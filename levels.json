@@ -1,6 +1,6 @@
 {
  "errors": {},
- "generated": "2026-12-20T17:16:43Z",
+ "generated": "2026-12-20T18:53:06Z",
  "method": "swing highs 2/2 over 126 sessions + 21-session classic pivot; far = next resistance above t1; spec = first resistance at least 2% above far, else the 1y high, else none",
  "session": "2026-12-20",
  "source": "yahoo chart SYM.CA 1y daily, last bar replaced by the exchange snapshot row",
