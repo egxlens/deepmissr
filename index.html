@@ -1256,7 +1256,11 @@ function viewHome(){
       + '<div><div class="hk">وسيط الحركة</div><div class="hv">'+pct(m.market.median_chg)+'</div></div>'
       + '</div>'
       + '<div class="bar"><i style="width:'+wd+'%;background:var(--down)"></i><i style="width:'+wf+'%;background:#33425c"></i><i style="width:'+wu+'%;background:var(--up)"></i></div>'
-      + '<div class="hfoot">'+(si.state==="today"? "جلسة النهاردة" : "جلسة "+esc(arDate(m.date)))+' · '+tot+' سهم في القياس'+(S.drop && S.drop.total? ' · تداول '+big(S.drop.total)+' ج':'')+'</div>'
+      // The breadth numbers carry their own session date. They may only be called
+      // today's session when that date is the session the snapshot is on; otherwise
+      // the card names the session it is actually showing.
+      + '<div class="hfoot">'+((si.state==="today" && m.date===si.date)? "جلسة النهاردة" : "جلسة "+esc(arDate(m.date)))+' · '+tot+' سهم في القياس'+((S.drop && S.drop.total && S.drop.date===m.date)? ' · تداول '+big(S.drop.total)+' ج':'')+'</div>'
+      + ((S.drop && S.drop.total && S.drop.date!==m.date)? '<p class="note">تداول جلسة '+esc(arDate(S.drop.date))+' '+big(S.drop.total)+' ج.</p>' : '')
       + (snapN? '<p class="note">اللقطة فيها '+snapN+' سهم. القياس على '+tot+' منهم بس، اللي ليهم تاريخ كفاية للحساب.</p>' : '')
       + (medZero && m.market.flat? '<p class="note">الوسيط 0.00% لأن '+m.market.flat+' سهم قفلوا على سعر أمس بالظبط، والنص بيقع عليهم.</p>' : '')
       + '</div>';
