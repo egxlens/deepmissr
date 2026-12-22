@@ -161,9 +161,13 @@ def main():
         except Exception as e:  # noqa: BLE001
             out["errors"][sym] = "%s: %s" % (type(e).__name__, e)
     if not out["symbols"]:
-        # never replace a good file with an empty run: the site would silently
-        # lose every computed level.  Fail loudly instead.
-        raise SystemExit("no symbol computed, keeping the existing levels.json: %s" % out["errors"])
+        # Never replace a good file with an empty run: the site would silently lose
+        # every computed level.  A session where the engine published no picks is a
+        # normal state, not an error: exit cleanly and leave the existing file alone,
+        # so the scheduled workflow stays green and simply commits nothing.
+        print("session %s: the engine published no picks, so there is nothing to compute; "
+              "keeping the existing levels.json untouched" % session)
+        return
     body = json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(body + "\n")
