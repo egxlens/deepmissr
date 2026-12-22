@@ -1,320 +1,4645 @@
 {
- "errors": {},
- "generated": "2026-12-20T20:19:47Z",
+ "errors": {
+  "ACAP": "RuntimeError: no chart result",
+  "ACTF": "RuntimeError: no chart result",
+  "AIDC": "RuntimeError: no chart result",
+  "AIHC": "RuntimeError: no chart result",
+  "AMII": "RuntimeError: no chart result",
+  "BONY": "RuntimeError: no chart result",
+  "BQDC": "RuntimeError: no chart result",
+  "CPME": "RuntimeError: no chart result",
+  "CRST": "RuntimeError: no chart result",
+  "EGX30ETF": "RuntimeError: no chart result",
+  "FCMD": "RuntimeError: no chart result",
+  "GGRN": "RuntimeError: no chart result",
+  "GOUR": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/GOUR.CA?range=1y&interval=1d (HTTP 429)",
+  "GPIM": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/GPIM.CA?range=1y&interval=1d (HTTP 429)",
+  "HALN": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/HALN.CA?range=1y&interval=1d (HTTP 429)",
+  "KASABF": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/KASABF.CA?range=1y&interval=1d (HTTP 429)",
+  "KORA": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/KORA.CA?range=1y&interval=1d (HTTP 429)",
+  "KRDI": "RuntimeError: no chart result",
+  "NAPR": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/NAPR.CA?range=1y&interval=1d (HTTP 429)",
+  "NARE": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/NARE.CA?range=1y&interval=1d (HTTP 429)",
+  "QNBE": "RuntimeError: no chart result",
+  "TANM": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/TANM.CA?range=1y&interval=1d (HTTP 429)",
+  "TAQA": "RuntimeError: no chart result",
+  "TYCN": "RuntimeError: no chart result",
+  "UBEE": "RuntimeError: no chart result",
+  "VALU": "RuntimeError: no chart result",
+  "VLMRA": "RuntimeError: no chart result"
+ },
+ "generated": "2026-12-22T16:02:30Z",
  "method": "swing highs 2/2 over 126 sessions + 21-session classic pivot; far = next resistance above t1; spec = first resistance at least 2% above far, else the 1y high, else none",
- "session": "2026-12-20",
+ "session": "2026-12-22",
  "source": "yahoo chart SYM.CA 1y daily, last bar replaced by the exchange snapshot row",
  "symbols": {
-  "EALR": {
-   "bars": 242,
-   "entry": 283.75,
-   "far": 303.0,
+  "AALR": {
+   "bars": 126,
+   "entry": 212.3,
+   "far": 223.98,
    "far_src": "resistance",
-   "last_bar": "2026-12-20",
-   "near": 299.67,
+   "last_bar": "2026-12-22",
+   "near": 222.8601,
    "res": [
+    210.0,
+    223.98,
+    229.0,
+    232.0,
+    232.007,
+    238.9
+   ],
+   "res0": 210.0,
+   "spec": 229.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    205.0,
+    201.06,
+    201.0
+   ],
+   "t1": 222.8601,
+   "t1_match": false
+  },
+  "ABUK": {
+   "bars": 126,
+   "entry": 69.59,
+   "far": 79.45,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 79.0528,
+   "res": [
+    71.8,
+    74.83,
+    75.59,
+    77.35,
+    79.45,
+    80.3
+   ],
+   "res0": 71.8,
+   "spec": 82.39,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    69.01,
+    68.05,
+    68.01
+   ],
+   "t1": 79.0528,
+   "t1_match": false
+  },
+  "ACAMD": {
+   "bars": 126,
+   "entry": 1.64,
+   "far": 1.97,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1.9602,
+   "res": [
+    1.883,
+    1.97,
+    2.02,
+    2.05,
+    2.08,
+    2.1
+   ],
+   "res0": 1.883,
+   "spec": 2.02,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.433
+   ],
+   "t1": 1.9602,
+   "t1_match": false
+  },
+  "ACGC": {
+   "bars": 126,
+   "entry": 13.25,
+   "far": 13.3,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 13.2335,
+   "res": [
+    13.3,
+    13.5,
+    13.6,
+    13.815,
+    13.937,
+    13.98
+   ],
+   "res0": 13.3,
+   "spec": 13.6,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    13.2,
+    13.15,
+    13.11
+   ],
+   "t1": 13.2335,
+   "t1_match": false
+  },
+  "ADIB": {
+   "bars": 126,
+   "entry": 46.0,
+   "far": 46.9,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 46.6655,
+   "res": [
+    46.5,
+    46.9,
+    47.0,
+    47.15,
+    47.5,
+    48.213
+   ],
+   "res0": 46.5,
+   "spec": 48.213,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    45.3,
+    45.0,
+    44.5
+   ],
+   "t1": 46.6655,
+   "t1_match": true
+  },
+  "ADPC": {
+   "bars": 126,
+   "entry": 2.8,
+   "far": 3.02,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 3.0049,
+   "res": [
+    3.02,
+    3.03,
+    3.057,
+    3.13,
+    3.25,
+    3.69
+   ],
+   "res0": 3.02,
+   "spec": 3.13,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    2.71,
+    2.65,
+    2.577
+   ],
+   "t1": 3.0049,
+   "t1_match": false
+  },
+  "AFDI": {
+   "bars": 126,
+   "entry": 47.3,
+   "far": 48.47,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 47.2625,
+   "res": [
+    48.47,
+    48.89,
+    48.97,
+    49.99,
+    53.5,
+    54.607
+   ],
+   "res0": 48.47,
+   "spec": 49.99,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    47.7,
+    46.57,
+    46.12
+   ],
+   "t1": 47.2625,
+   "t1_match": false
+  },
+  "AFMC": {
+   "bars": 126,
+   "entry": 123.38,
+   "far": 142.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 141.29,
+   "res": [
+    127.5,
+    129.0,
+    130.0,
+    136.787,
+    142.0,
+    156.99
+   ],
+   "res0": 127.5,
+   "spec": 156.99,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    116.0,
+    113.12,
+    110.787
+   ],
+   "t1": 141.29,
+   "t1_match": false
+  },
+  "AIFI": {
+   "bars": 126,
+   "entry": 2.69,
+   "far": 2.79,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 2.7761,
+   "res": [
+    2.79,
+    2.86,
+    2.9,
+    2.93
+   ],
+   "res0": 2.79,
+   "spec": 2.86,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    2.65,
+    2.57,
+    2.55
+   ],
+   "t1": 2.7761,
+   "t1_match": false
+  },
+  "AJWA": {
+   "bars": 126,
+   "entry": 306.72,
+   "far": 319.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 317.405,
+   "res": [
+    319.0,
+    327.7,
+    338.07
+   ],
+   "res0": 319.0,
+   "spec": 327.7,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    298.18,
+    260.36,
+    249.99
+   ],
+   "t1": 317.405,
+   "t1_match": false
+  },
+  "ALCN": {
+   "bars": 126,
+   "entry": 29.24,
+   "far": 32.09,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 31.9296,
+   "res": [
+    29.25,
+    30.54,
+    31.647,
+    32.09,
+    32.3,
+    32.33
+   ],
+   "res0": 29.25,
+   "spec": 33.4,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    28.8,
+    28.62,
+    28.03
+   ],
+   "t1": 31.9296,
+   "t1_match": false
+  },
+  "ALUM": {
+   "bars": 126,
+   "entry": 18.55,
+   "far": 18.94,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 18.8453,
+   "res": [
+    18.94,
+    20.43,
+    20.9,
+    21.603,
+    21.7,
+    21.8
+   ],
+   "res0": 18.94,
+   "spec": 20.43,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    18.75,
+    18.05,
+    18.01
+   ],
+   "t1": 18.8453,
+   "t1_match": false
+  },
+  "AMER": {
+   "bars": 126,
+   "entry": 3.55,
+   "far": 4.26,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 4.2387,
+   "res": [
+    3.7,
+    4.063,
+    4.26,
+    4.41,
+    4.65,
+    4.74
+   ],
+   "res0": 3.7,
+   "spec": 4.41,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    3.51,
+    3.38,
+    3.37
+   ],
+   "t1": 4.2387,
+   "t1_match": false
+  },
+  "AMES": {
+   "bars": 126,
+   "entry": 33.85,
+   "far": 34.99,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 34.815,
+   "res": [
+    34.48,
+    34.99,
+    35.38,
+    38.983,
+    41.6,
+    50.15
+   ],
+   "res0": 34.48,
+   "spec": 38.983,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    31.25,
+    31.21,
+    28.633
+   ],
+   "t1": 34.815,
+   "t1_match": false
+  },
+  "AMIA": {
+   "bars": 126,
+   "entry": 14.52,
+   "far": 15.863,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 15.8205,
+   "res": [
+    15.863,
+    15.9,
+    16.56,
+    17.8,
+    18.77,
+    18.9
+   ],
+   "res0": 15.863,
+   "spec": 16.56,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    14.25,
+    14.0,
+    13.413
+   ],
+   "t1": 15.8205,
+   "t1_match": true
+  },
+  "AMOC": {
+   "bars": 126,
+   "entry": 10.72,
+   "far": 12.08,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 12.0196,
+   "res": [
+    12.08,
+    12.25,
+    12.333,
+    12.53,
+    13.34,
+    13.77
+   ],
+   "res0": 12.08,
+   "spec": 12.333,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    10.65,
+    10.48,
+    10.113
+   ],
+   "t1": 12.0196,
+   "t1_match": false
+  },
+  "APSW": {
+   "bars": 126,
+   "entry": 7.33,
+   "far": 7.59,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 7.552,
+   "res": [
+    7.45,
+    7.48,
+    7.55,
+    7.59,
+    7.6,
+    8.07
+   ],
+   "res0": 7.45,
+   "spec": 8.07,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    7.3,
+    7.22,
+    7.21
+   ],
+   "t1": 7.552,
+   "t1_match": false
+  },
+  "ARCC": {
+   "bars": 126,
+   "entry": 59.81,
+   "far": 68.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 67.66,
+   "res": [
+    56.5,
+    56.7,
+    58.5,
+    60.24,
+    65.263,
+    68.0
+   ],
+   "res0": 56.5,
+   "spec": 69.5,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    56.25,
+    55.77,
+    55.4
+   ],
+   "t1": 67.66,
+   "t1_match": false
+  },
+  "AREH": {
+   "bars": 126,
+   "entry": 1.03,
+   "far": 1.09,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1.0348,
+   "res": [
+    1.09,
+    1.16,
+    1.17,
+    1.22,
+    1.26,
+    1.33
+   ],
+   "res0": 1.09,
+   "spec": 1.16,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.02,
+    0.99,
+    0.98
+   ],
+   "t1": 1.0348,
+   "t1_match": false
+  },
+  "ASCM": {
+   "bars": 126,
+   "entry": 46.6,
+   "far": 50.4,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 50.148,
+   "res": [
+    50.4,
+    59.067,
+    59.98,
+    61.34,
+    61.5,
+    61.9
+   ],
+   "res0": 50.4,
+   "spec": 59.067,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    44.7,
+    44.25,
+    44.0
+   ],
+   "t1": 50.148,
+   "t1_match": false
+  },
+  "ASPI": {
+   "bars": 126,
+   "entry": 0.309,
+   "far": 0.325,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 0.3244,
+   "res": [
+    0.325,
+    0.326,
+    0.33,
+    0.341,
+    0.343,
+    0.344
+   ],
+   "res0": 0.325,
+   "spec": 0.341,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    0.313,
+    0.312,
+    0.309
+   ],
+   "t1": 0.3244,
+   "t1_match": true
+  },
+  "ATLC": {
+   "bars": 126,
+   "entry": 5.0,
+   "far": 5.2,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 5.174,
+   "res": [
+    5.0,
+    5.2,
+    5.28,
+    5.33,
+    5.38,
+    5.4
+   ],
+   "res0": 5.0,
+   "spec": 5.33,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    4.92,
+    4.9,
+    4.75
+   ],
+   "t1": 5.174,
+   "t1_match": false
+  },
+  "ATQA": {
+   "bars": 126,
+   "entry": 9.16,
+   "far": 10.35,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 10.2982,
+   "res": [
+    9.75,
+    9.78,
+    9.88,
+    9.9,
+    10.027,
+    10.35
+   ],
+   "res0": 9.75,
+   "spec": 10.7,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    8.82,
+    8.67,
+    8.497
+   ],
+   "t1": 10.2982,
+   "t1_match": false
+  },
+  "AXPH": {
+   "bars": 126,
+   "entry": 1217.0,
+   "far": 1342.9,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1341.26,
+   "res": [
+    1239.99,
+    1275.0,
+    1320.0,
+    1342.9,
+    1348.0,
+    1385.04
+   ],
+   "res0": 1239.99,
+   "spec": 1385.04,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1200.12,
+    1200.0,
+    1174.01
+   ],
+   "t1": 1341.26,
+   "t1_match": false
+  },
+  "BINV": {
+   "bars": 126,
+   "entry": 48.69,
+   "far": 53.48,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 53.2126,
+   "res": [
+    49.28,
+    50.5,
+    50.9,
+    51.38,
+    52.933,
+    52.98
+   ],
+   "res0": 49.28,
+   "spec": 54.98,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    48.04,
+    48.01,
+    48.0
+   ],
+   "t1": 53.2126,
+   "t1_match": false
+  },
+  "BIOC": {
+   "bars": 126,
+   "entry": 307.99,
+   "far": 380.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 378.1,
+   "res": [
+    337.97,
+    353.88,
+    380.0,
+    383.9,
+    394.9,
+    408.8
+   ],
+   "res0": 337.97,
+   "spec": 394.9,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    310.03,
+    301.5,
+    276.6
+   ],
+   "t1": 378.1,
+   "t1_match": false
+  },
+  "BTFH": {
+   "bars": 126,
+   "entry": 2.06,
+   "far": 2.22,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 2.2089,
+   "res": [
+    2.203,
+    2.22,
+    2.25,
+    2.26,
+    2.5,
+    2.59
+   ],
+   "res0": 2.203,
+   "spec": 2.5,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    2.01,
+    1.953
+   ],
+   "t1": 2.2089,
+   "t1_match": true
+  },
+  "CAED": {
+   "bars": 126,
+   "entry": 92.0,
+   "far": 103.833,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 103.48,
+   "res": [
+    92.0,
+    96.0,
+    103.833,
+    104.0,
+    105.8,
+    108.79
+   ],
+   "res0": 92.0,
+   "spec": 108.79,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    90.01,
+    89.03,
+    88.8
+   ],
+   "t1": 103.48,
+   "t1_match": false
+  },
+  "CANA": {
+   "bars": 126,
+   "entry": 30.76,
+   "far": 33.43,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 33.2629,
+   "res": [
+    32.793,
+    33.43,
+    33.5,
+    33.98,
+    34.89,
+    37.0
+   ],
+   "res0": 32.793,
+   "spec": 34.89,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    30.2,
+    29.333,
+    29.013
+   ],
+   "t1": 33.2629,
+   "t1_match": false
+  },
+  "CCAP": {
+   "bars": 126,
+   "entry": 5.52,
+   "far": 5.9,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 5.8705,
+   "res": [
+    5.9,
+    5.91,
+    5.94,
+    6.04,
+    6.08,
+    6.16
+   ],
+   "res0": 5.9,
+   "spec": 6.04,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    5.63,
+    5.55,
+    5.47
+   ],
+   "t1": 5.8705,
+   "t1_match": false
+  },
+  "CCRS": {
+   "bars": 126,
+   "entry": 2.3,
+   "far": 2.49,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 2.4776,
+   "res": [
+    2.41,
+    2.45,
+    2.46,
+    2.49,
+    2.5,
+    2.583
+   ],
+   "res0": 2.41,
+   "spec": 2.583,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    2.22,
+    2.21,
+    2.18
+   ],
+   "t1": 2.4776,
+   "t1_match": false
+  },
+  "CEFM": {
+   "bars": 126,
+   "entry": 116.14,
+   "far": 120.02,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 119.4199,
+   "res": [
+    120.02,
+    122.9,
+    123.5,
+    125.53,
+    127.0,
+    128.0
+   ],
+   "res0": 120.02,
+   "spec": 122.9,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    113.3,
+    113.0,
+    109.01
+   ],
+   "t1": 119.4199,
+   "t1_match": false
+  },
+  "CERA": {
+   "bars": 126,
+   "entry": 0.917,
+   "far": 1.08,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1.0746,
+   "res": [
+    1.023,
+    1.03,
+    1.07,
+    1.08,
+    1.19,
+    1.27
+   ],
+   "res0": 1.023,
+   "spec": 1.19,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    0.901,
+    0.853
+   ],
+   "t1": 1.0746,
+   "t1_match": false
+  },
+  "CICH": {
+   "bars": 126,
+   "entry": 9.8,
+   "far": 10.1,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 10.0495,
+   "res": [
+    10.1,
+    10.3,
+    10.4,
+    10.463,
+    10.87,
+    10.89
+   ],
+   "res0": 10.1,
+   "spec": 10.4,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    9.91,
+    9.88,
+    9.63
+   ],
+   "t1": 10.0495,
+   "t1_match": false
+  },
+  "CIEB": {
+   "bars": 126,
+   "entry": 22.99,
+   "far": 23.73,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 23.6114,
+   "res": [
+    23.2,
+    23.37,
+    23.73,
+    23.9,
+    23.907,
+    23.95
+   ],
+   "res0": 23.2,
+   "spec": 24.42,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    23.0,
+    22.58,
+    22.56
+   ],
+   "t1": 23.6114,
+   "t1_match": false
+  },
+  "CIRA": {
+   "bars": 126,
+   "entry": 37.23,
+   "far": 38.34,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 38.1483,
+   "res": [
+    37.55,
+    37.75,
+    38.34,
+    38.503,
+    38.6,
+    38.7
+   ],
+   "res0": 37.55,
+   "spec": 39.19,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    36.02,
+    35.8,
+    35.51
+   ],
+   "t1": 38.1483,
+   "t1_match": false
+  },
+  "CLHO": {
+   "bars": 126,
+   "entry": 12.2,
+   "far": 14.06,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 13.9897,
+   "res": [
+    14.06,
+    14.17,
+    14.523,
+    14.6,
+    14.97,
+    15.15
+   ],
+   "res0": 14.06,
+   "spec": 14.523,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    12.51,
+    11.77,
+    11.323
+   ],
+   "t1": 13.9897,
+   "t1_match": false
+  },
+  "CNFN": {
+   "bars": 126,
+   "entry": 3.86,
+   "far": 4.16,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 3.8606,
+   "res": [
+    4.16,
+    4.17,
+    4.2,
+    4.32,
+    4.35,
+    4.85
+   ],
+   "res0": 4.16,
+   "spec": 4.32,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    3.9,
+    3.84,
+    3.8
+   ],
+   "t1": 3.8606,
+   "t1_match": false
+  },
+  "COMI": {
+   "bars": 126,
+   "entry": 125.3,
+   "far": 128.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 127.36,
+   "res": [
+    128.0,
+    128.8,
+    129.0,
+    130.0,
+    130.3,
+    131.36
+   ],
+   "res0": 128.0,
+   "spec": 131.36,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    126.81,
+    126.21,
+    124.72
+   ],
+   "t1": 127.36,
+   "t1_match": false
+  },
+  "COPR": {
+   "bars": 126,
+   "entry": 0.449,
+   "far": 0.459,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 0.4567,
+   "res": [
+    0.449,
+    0.459,
+    0.468,
+    0.469,
+    0.515,
+    0.522
+   ],
+   "res0": 0.449,
+   "spec": 0.469,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    0.423,
+    0.42,
+    0.405
+   ],
+   "t1": 0.4567,
+   "t1_match": true
+  },
+  "COSG": {
+   "bars": 126,
+   "entry": 1.29,
+   "far": 1.66,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1.3034,
+   "res": [
+    1.66,
+    1.7,
+    1.71,
+    1.72,
+    1.74,
+    1.78
+   ],
+   "res0": 1.66,
+   "spec": 1.7,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.47,
+    1.46,
+    1.34
+   ],
+   "t1": 1.3034,
+   "t1_match": false
+  },
+  "CPCI": {
+   "bars": 126,
+   "entry": 463.24,
+   "far": 595.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 592.025,
+   "res": [
+    485.0,
+    510.0,
+    512.0,
+    520.0,
+    540.913,
+    564.9
+   ],
+   "res0": 485.0,
+   "spec": 610.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    452.0,
+    440.01,
+    431.2
+   ],
+   "t1": 592.025,
+   "t1_match": false
+  },
+  "CSAG": {
+   "bars": 126,
+   "entry": 33.94,
+   "far": 35.97,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 35.7901,
+   "res": [
+    35.97,
+    36.17,
+    37.36,
+    37.69,
+    38.0,
+    38.207
+   ],
+   "res0": 35.97,
+   "spec": 37.36,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    34.11,
+    34.06,
+    33.68
+   ],
+   "t1": 35.7901,
+   "t1_match": false
+  },
+  "DAPH": {
+   "bars": 126,
+   "entry": 76.65,
+   "far": 83.98,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 83.5601,
+   "res": [
+    83.98,
+    83.99,
+    87.0,
+    87.9,
+    87.99,
+    89.83
+   ],
+   "res0": 83.98,
+   "spec": 87.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    72.5,
+    68.867,
+    65.2
+   ],
+   "t1": 83.5601,
+   "t1_match": false
+  },
+  "DOMT": {
+   "bars": 126,
+   "entry": 22.04,
+   "far": 23.3,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 23.1835,
+   "res": [
+    23.3,
+    23.7,
+    23.71,
+    24.553,
+    25.0,
+    25.3
+   ],
+   "res0": 23.3,
+   "spec": 24.553,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    21.6,
+    20.663,
+    20.27
+   ],
+   "t1": 23.1835,
+   "t1_match": false
+  },
+  "DSCW": {
+   "bars": 126,
+   "entry": 1.36,
+   "far": 1.42,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1.4129,
+   "res": [
+    1.42,
+    1.46,
+    1.51,
+    1.53,
+    1.57,
+    1.62
+   ],
+   "res0": 1.42,
+   "spec": 1.46,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.27,
+    1.23
+   ],
+   "t1": 1.4129,
+   "t1_match": true
+  },
+  "DTPP": {
+   "bars": 126,
+   "entry": 50.65,
+   "far": 52.86,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 52.5957,
+   "res": [
+    52.86,
+    60.0,
+    62.5,
+    69.99,
+    219.95,
+    234.5
+   ],
+   "res0": 52.86,
+   "spec": 60.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    51.5,
+    49.27,
+    49.2
+   ],
+   "t1": 52.5957,
+   "t1_match": false
+  },
+  "EALR": {
+   "bars": 126,
+   "entry": 283.75,
+   "far": 302.91,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 301.485,
+   "res": [
+    302.91,
     303.0,
     303.8,
-    306.083,
     311.0,
     323.89,
     324.89
    ],
-   "res0": 303.0,
+   "res0": 302.91,
    "spec": 311.0,
    "spec_src": "resistance",
+   "src": "card",
    "sup": [
-    283.0,
     274.0,
+    271.25,
     270.0
    ],
-   "t1": 299.67,
+   "t1": 301.485,
+   "t1_match": false
+  },
+  "EASB": {
+   "bars": 126,
+   "entry": 4.22,
+   "far": 5.95,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 5.9203,
+   "res": [
+    5.833,
+    5.95,
+    5.98,
+    7.05,
+    7.2,
+    7.38
+   ],
+   "res0": 5.833,
+   "spec": 7.05,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    4.28,
+    4.152,
+    4.1
+   ],
+   "t1": 5.9203,
+   "t1_match": false
+  },
+  "EAST": {
+   "bars": 126,
+   "entry": 33.29,
+   "far": 34.32,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 34.1484,
+   "res": [
+    34.0,
+    34.32,
+    34.5,
+    35.2,
+    35.58,
+    36.09
+   ],
+   "res0": 34.0,
+   "spec": 35.2,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    33.01,
+    33.0,
+    32.8
+   ],
+   "t1": 34.1484,
+   "t1_match": false
+  },
+  "EBSC": {
+   "bars": 126,
+   "entry": 1.59,
+   "far": 1.68,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1.6716,
+   "res": [
+    1.68,
+    1.69,
+    1.7,
+    1.86,
+    1.88,
+    1.95
+   ],
+   "res0": 1.68,
+   "spec": 1.86,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.61,
+    1.51,
+    1.5
+   ],
+   "t1": 1.6716,
+   "t1_match": true
+  },
+  "ECAP": {
+   "bars": 126,
+   "entry": 26.24,
+   "far": 27.7,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 27.5615,
+   "res": [
+    27.7,
+    29.28,
+    30.0,
+    30.28,
+    30.4,
+    31.79
+   ],
+   "res0": 27.7,
+   "spec": 29.28,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    25.7,
+    25.51,
+    24.8
+   ],
+   "t1": 27.5615,
+   "t1_match": false
+  },
+  "EDFM": {
+   "bars": 126,
+   "entry": 356.54,
+   "far": 360.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 359.593,
+   "res": [
+    360.0,
+    361.4,
+    362.8,
+    366.71,
+    378.0,
+    379.78
+   ],
+   "res0": 360.0,
+   "spec": 378.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    354.0,
+    352.0,
+    350.0
+   ],
+   "t1": 359.593,
+   "t1_match": true
+  },
+  "EEII": {
+   "bars": 126,
+   "entry": 1.96,
+   "far": 2.05,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 2.0397,
+   "res": [
+    2.0,
+    2.05,
+    2.073,
+    2.11,
+    2.13,
+    2.14
+   ],
+   "res0": 2.0,
+   "spec": 2.11,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.88,
+    1.84,
+    1.83
+   ],
+   "t1": 2.0397,
+   "t1_match": false
+  },
+  "EFIC": {
+   "bars": 126,
+   "entry": 141.95,
+   "far": 145.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 144.275,
+   "res": [
+    145.0,
+    158.8,
+    161.61,
+    161.67,
+    161.7,
+    161.8
+   ],
+   "res0": 145.0,
+   "spec": 158.8,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    140.01,
+    140.0,
+    130.72
+   ],
+   "t1": 144.275,
+   "t1_match": false
+  },
+  "EFID": {
+   "bars": 126,
+   "entry": 21.35,
+   "far": 21.69,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 21.5816,
+   "res": [
+    21.69,
+    21.7,
+    22.03,
+    22.36,
+    28.2,
+    28.5
+   ],
+   "res0": 21.69,
+   "spec": 22.36,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    20.8,
+    20.77,
+    20.43
+   ],
+   "t1": 21.5816,
+   "t1_match": false
+  },
+  "EFIH": {
+   "bars": 126,
+   "entry": 23.5,
+   "far": 24.26,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 24.1387,
+   "res": [
+    24.26,
+    24.3,
+    24.5,
+    24.99,
+    25.0,
+    25.2
+   ],
+   "res0": 24.26,
+   "spec": 24.99,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    23.71,
+    23.7,
+    23.35
+   ],
+   "t1": 24.1387,
+   "t1_match": false
+  },
+  "EGAL": {
+   "bars": 126,
+   "entry": 275.0,
+   "far": 306.2,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 304.669,
+   "res": [
+    301.263,
+    301.95,
+    302.7,
+    306.2,
+    307.2,
+    312.25
+   ],
+   "res0": 301.263,
+   "spec": 314.78,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    275.0,
+    272.28,
+    265.01
+   ],
+   "t1": 304.669,
+   "t1_match": false
+  },
+  "EGAS": {
+   "bars": 126,
+   "entry": 46.13,
+   "far": 47.9,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 47.6605,
+   "res": [
+    47.9,
+    50.673,
+    50.95,
+    51.25,
+    52.0,
+    52.88
+   ],
+   "res0": 47.9,
+   "spec": 50.673,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    45.08,
+    43.81,
+    43.0
+   ],
+   "t1": 47.6605,
+   "t1_match": false
+  },
+  "EGBE": {
+   "bars": 126,
+   "entry": 0.483,
+   "far": 0.498,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 0.4975,
+   "res": [
+    0.498,
+    0.5,
+    0.501,
+    0.504,
+    0.505,
+    0.51
+   ],
+   "res0": 0.498,
+   "spec": 0.51,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    0.49,
+    0.488,
+    0.485
+   ],
+   "t1": 0.4975,
+   "t1_match": true
+  },
+  "EGCH": {
+   "bars": 126,
+   "entry": 9.27,
+   "far": 10.62,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 10.5669,
+   "res": [
+    10.44,
+    10.62,
+    10.82,
+    11.3,
+    11.94,
+    13.3
+   ],
+   "res0": 10.44,
+   "spec": 11.3,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    9.1,
+    8.92
+   ],
+   "t1": 10.5669,
+   "t1_match": false
+  },
+  "EGREF": {
+   "bars": 126,
+   "entry": 24.0,
+   "far": 25.52,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 25.3924,
+   "res": [
+    21.9,
+    22.84,
+    22.96,
+    23.35,
+    23.65,
+    23.7
+   ],
+   "res0": 21.9,
+   "spec": 27.3,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    21.3,
+    21.12,
+    20.6
+   ],
+   "t1": 25.3924,
+   "t1_match": false
+  },
+  "EGTS": {
+   "bars": 126,
+   "entry": 11.9,
+   "far": 12.8,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 12.736,
+   "res": [
+    12.8,
+    12.9,
+    14.0,
+    14.11,
+    14.45,
+    17.35
+   ],
+   "res0": 12.8,
+   "spec": 14.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    12.6,
+    12.06,
+    11.95
+   ],
+   "t1": 12.736,
+   "t1_match": false
+  },
+  "EHDR": {
+   "bars": 126,
+   "entry": 1.9,
+   "far": 2.06,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 2.0497,
+   "res": [
+    1.97,
+    2.06,
+    2.14,
+    2.143,
+    2.15,
+    2.2
+   ],
+   "res0": 1.97,
+   "spec": 2.14,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.9,
+    1.86,
+    1.85
+   ],
+   "t1": 2.0497,
+   "t1_match": false
+  },
+  "ELEC": {
+   "bars": 126,
+   "entry": 1.55,
+   "far": 1.64,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1.6318,
+   "res": [
+    1.6,
+    1.613,
+    1.64,
+    1.78,
+    1.94,
+    1.96
+   ],
+   "res0": 1.6,
+   "spec": 1.78,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.5,
+    1.46,
+    1.433
+   ],
+   "t1": 1.6318,
+   "t1_match": false
+  },
+  "ELKA": {
+   "bars": 126,
+   "entry": 1.35,
+   "far": 1.5,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1.4726,
+   "res": [
+    1.5,
+    1.507,
+    1.53,
+    1.54,
+    1.63,
+    1.66
+   ],
+   "res0": 1.5,
+   "spec": 1.53,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.28,
+    1.247,
+    1.23
+   ],
+   "t1": 1.4726,
+   "t1_match": false
+  },
+  "ELSH": {
+   "bars": 126,
+   "entry": 10.29,
+   "far": 11.09,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 11.0345,
+   "res": [
+    11.09,
+    11.4,
+    11.64,
+    11.8,
+    12.3,
+    12.6
+   ],
+   "res0": 11.09,
+   "spec": 11.4,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    10.5,
+    10.31,
+    10.01
+   ],
+   "t1": 11.0345,
+   "t1_match": false
+  },
+  "EMFD": {
+   "bars": 126,
+   "entry": 12.2,
+   "far": 12.35,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 12.3281,
+   "res": [
+    12.12,
+    12.22,
+    12.35,
+    12.39,
+    12.57,
+    12.867
+   ],
+   "res0": 12.12,
+   "spec": 12.867,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    11.9,
+    11.76,
+    11.7
+   ],
+   "t1": 12.3281,
+   "t1_match": false
+  },
+  "ENGC": {
+   "bars": 126,
+   "entry": 33.46,
+   "far": 36.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 33.5215,
+   "res": [
+    36.0,
+    37.0,
+    37.5,
+    38.2,
+    38.29,
+    38.5
+   ],
+   "res0": 36.0,
+   "spec": 37.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    33.91,
+    33.33,
+    32.5
+   ],
+   "t1": 33.5215,
+   "t1_match": false
+  },
+  "EPCO": {
+   "bars": 126,
+   "entry": 8.23,
+   "far": 8.64,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 8.5968,
+   "res": [
+    8.64,
+    8.65,
+    8.75,
+    9.05,
+    9.19,
+    9.24
+   ],
+   "res0": 8.64,
+   "spec": 9.05,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    8.3,
+    8.22,
+    8.09
+   ],
+   "t1": 8.5968,
+   "t1_match": false
+  },
+  "ETEL": {
+   "bars": 126,
+   "entry": 142.5,
+   "far": 147.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 146.265,
+   "res": [
+    147.0,
+    148.8,
+    152.463,
+    156.0
+   ],
+   "res0": 147.0,
+   "spec": 152.463,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    142.0,
+    135.55,
+    134.503
+   ],
+   "t1": 146.265,
+   "t1_match": false
+  },
+  "EXPA": {
+   "bars": 126,
+   "entry": 12.98,
+   "far": 14.45,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 14.3877,
+   "res": [
+    13.22,
+    14.14,
+    14.45,
+    14.46,
+    14.59,
+    15.0
+   ],
+   "res0": 13.22,
+   "spec": 15.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    12.7,
+    12.43,
+    12.39
+   ],
+   "t1": 14.3877,
+   "t1_match": false
+  },
+  "FAIT": {
+   "bars": 126,
+   "entry": 47.07,
+   "far": 47.46,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 47.2227,
+   "res": [
+    47.46,
+    47.94,
+    48.35,
+    50.287,
+    50.93
+   ],
+   "res0": 47.46,
+   "spec": 50.287,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    45.5,
+    45.05,
+    44.157
+   ],
+   "t1": 47.2227,
+   "t1_match": false
+  },
+  "FAITA": {
+   "bars": 126,
+   "entry": 1.02,
+   "far": 1.03,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1.0249,
+   "res": [
+    1.03,
+    1.033
+   ],
+   "res0": 1.03,
+   "spec": null,
+   "spec_src": null,
+   "src": "card",
+   "sup": [
+    1.01,
+    1.003,
+    1.0
+   ],
+   "t1": 1.0249,
+   "t1_match": true
+  },
+  "FWRY": {
+   "bars": 126,
+   "entry": 17.5,
+   "far": 18.5,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 18.4075,
+   "res": [
+    18.5,
+    18.65,
+    18.7,
+    18.89,
+    18.94,
+    19.16
+   ],
+   "res0": 18.5,
+   "spec": 18.89,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    17.81,
+    17.7,
+    17.62
+   ],
+   "t1": 18.4075,
+   "t1_match": false
+  },
+  "GBCO": {
+   "bars": 126,
+   "entry": 18.47,
+   "far": 22.85,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 22.1089,
+   "res": [
+    19.1,
+    21.75,
+    22.85,
+    23.67,
+    29.4,
+    30.39
+   ],
+   "res0": 19.1,
+   "spec": 23.67,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    17.85,
+    16.75
+   ],
+   "t1": 22.1089,
+   "t1_match": false
+  },
+  "GDWA": {
+   "bars": 126,
+   "entry": 0.499,
+   "far": 0.558,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 0.5552,
+   "res": [
+    0.503,
+    0.54,
+    0.558,
+    0.562,
+    0.588,
+    0.687
+   ],
+   "res0": 0.503,
+   "spec": 0.588,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    0.492,
+    0.485,
+    0.48
+   ],
+   "t1": 0.5552,
    "t1_match": false
   },
   "GGCC": {
-   "bars": 242,
+   "bars": 126,
    "entry": 0.494,
-   "far": 0.552,
+   "far": 0.55,
    "far_src": "resistance",
-   "last_bar": "2026-12-20",
-   "near": 0.544,
+   "last_bar": "2026-12-22",
+   "near": 0.5492,
    "res": [
-    0.544,
+    0.55,
     0.552,
     0.617,
     0.735,
     0.75,
     0.889
    ],
-   "res0": 0.544,
+   "res0": 0.55,
    "spec": 0.617,
    "spec_src": "resistance",
+   "src": "card",
    "sup": [
-    0.492,
-    0.49,
-    0.47
+    0.501,
+    0.497,
+    0.492
    ],
-   "t1": 0.544,
+   "t1": 0.5492,
    "t1_match": true
+  },
+  "GIHD": {
+   "bars": 126,
+   "entry": 52.35,
+   "far": 52.4,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 52.2375,
+   "res": [
+    52.4,
+    52.5,
+    53.88,
+    55.0,
+    55.44,
+    55.47
+   ],
+   "res0": 52.4,
+   "spec": 53.88,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    48.6,
+    48.16,
+    47.65
+   ],
+   "t1": 52.2375,
+   "t1_match": true
+  },
+  "GRCA": {
+   "bars": 126,
+   "entry": 31.28,
+   "far": 33.38,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 33.2131,
+   "res": [
+    32.5,
+    33.38,
+    34.9,
+    35.38,
+    35.8,
+    35.99
+   ],
+   "res0": 32.5,
+   "spec": 34.9,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    30.51,
+    28.56,
+    28.01
+   ],
+   "t1": 33.2131,
+   "t1_match": false
+  },
+  "GSSC": {
+   "bars": 126,
+   "entry": 225.32,
+   "far": 239.85,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 238.6507,
+   "res": [
+    239.85,
+    244.66,
+    255.0,
+    259.29,
+    263.63,
+    267.0
+   ],
+   "res0": 239.85,
+   "spec": 244.66,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    228.0,
+    223.0,
+    215.4
+   ],
+   "t1": 238.6507,
+   "t1_match": false
+  },
+  "HDBK": {
+   "bars": 126,
+   "entry": 94.69,
+   "far": 99.76,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 99.2612,
+   "res": [
+    95.69,
+    99.76,
+    104.347,
+    104.9,
+    104.94,
+    111.2
+   ],
+   "res0": 95.69,
+   "spec": 104.347,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    92.9,
+    91.5,
+    90.26
+   ],
+   "t1": 99.2612,
+   "t1_match": false
+  },
+  "HELI": {
+   "bars": 126,
+   "entry": 6.05,
+   "far": 6.617,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 6.5372,
+   "res": [
+    6.617,
+    6.64,
+    6.67,
+    6.8,
+    7.15,
+    7.2
+   ],
+   "res0": 6.617,
+   "spec": 6.8,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    6.03,
+    5.93,
+    5.85
+   ],
+   "t1": 6.5372,
+   "t1_match": false
+  },
+  "HRHO": {
+   "bars": 126,
+   "entry": 25.08,
+   "far": 28.1,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 27.96,
+   "res": [
+    25.39,
+    25.62,
+    25.8,
+    26.0,
+    26.6,
+    26.69
+   ],
+   "res0": 25.39,
+   "spec": 31.5,
+   "spec_src": "1y-high",
+   "src": "card",
+   "sup": [
+    24.82,
+    24.25,
+    23.71
+   ],
+   "t1": 27.96,
+   "t1_match": false
+  },
+  "ICFC": {
+   "bars": 126,
+   "entry": 27.5,
+   "far": 28.77,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 28.6261,
+   "res": [
+    28.77,
+    28.9,
+    31.0,
+    31.633
+   ],
+   "res0": 28.77,
+   "spec": 31.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    25.9,
+    24.733,
+    24.1
+   ],
+   "t1": 28.6261,
+   "t1_match": false
+  },
+  "ICID": {
+   "bars": 126,
+   "entry": 18.3,
+   "far": 19.27,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 19.1736,
+   "res": [
+    19.27,
+    19.3,
+    20.0,
+    20.43
+   ],
+   "res0": 19.27,
+   "spec": 20.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    17.8,
+    17.25,
+    17.05
+   ],
+   "t1": 19.1736,
+   "t1_match": false
   },
   "IDRE": {
-   "bars": 242,
-   "entry": 39.0,
-   "far": 42.857,
+   "bars": 126,
+   "entry": 38.98,
+   "far": 41.8,
    "far_src": "resistance",
-   "last_bar": "2026-12-20",
-   "near": 41.8,
+   "last_bar": "2026-12-22",
+   "near": 41.591,
    "res": [
+    38.98,
     41.8,
-    42.857,
+    42.543,
     42.99,
     43.99,
-    45.49,
-    46.64
+    45.49
    ],
-   "res0": 41.8,
-   "spec": 43.99,
+   "res0": 38.98,
+   "spec": 42.99,
    "spec_src": "resistance",
+   "src": "card",
    "sup": [
-    38.72,
     38.17,
-    38.1
+    38.1,
+    38.01
    ],
-   "t1": 41.8,
-   "t1_match": true
+   "t1": 41.591,
+   "t1_match": false
+  },
+  "IEEC": {
+   "bars": 126,
+   "entry": 0.642,
+   "far": 0.745,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 0.7413,
+   "res": [
+    0.691,
+    0.712,
+    0.724,
+    0.726,
+    0.745,
+    0.766
+   ],
+   "res0": 0.691,
+   "spec": 0.766,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    0.607,
+    0.602,
+    0.562
+   ],
+   "t1": 0.7413,
+   "t1_match": false
   },
   "IFAP": {
-   "bars": 242,
+   "bars": 126,
    "entry": 15.59,
-   "far": 16.69,
+   "far": 16.75,
    "far_src": "resistance",
-   "last_bar": "2026-12-20",
-   "near": 16.617,
+   "last_bar": "2026-12-22",
+   "near": 16.6663,
    "res": [
-    16.69,
     16.75,
     16.8,
+    16.877,
     17.05,
     17.1,
-    18.1
+    18.4
    ],
-   "res0": 16.69,
-   "spec": 17.05,
+   "res0": 16.75,
+   "spec": 17.1,
    "spec_src": "resistance",
+   "src": "card",
    "sup": [
-    15.51,
-    15.39,
-    15.12
+    15.8,
+    15.78,
+    15.51
    ],
-   "t1": 16.617,
+   "t1": 16.6663,
+   "t1_match": false
+  },
+  "INFI": {
+   "bars": 126,
+   "entry": 142.0,
+   "far": 150.9,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 150.1455,
+   "res": [
+    142.0,
+    142.65,
+    150.9,
+    159.34,
+    160.0,
+    174.0
+   ],
+   "res0": 142.0,
+   "spec": 159.34,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    140.66,
+    130.55,
+    130.15
+   ],
+   "t1": 150.1455,
    "t1_match": false
   },
   "IRON": {
-   "bars": 242,
+   "bars": 126,
    "entry": 23.51,
-   "far": 25.85,
+   "far": 24.9,
    "far_src": "resistance",
-   "last_bar": "2026-12-20",
-   "near": 24.9,
+   "last_bar": "2026-12-22",
+   "near": 24.7755,
    "res": [
     24.9,
-    25.85,
+    25.717,
     25.87,
     26.0,
     26.52,
     27.22
    ],
    "res0": 24.9,
-   "spec": 26.52,
+   "spec": 25.717,
    "spec_src": "resistance",
+   "src": "card",
    "sup": [
-    23.5,
     23.2,
-    23.13
+    23.13,
+    22.51
    ],
-   "t1": 24.9,
-   "t1_match": true
+   "t1": 24.7755,
+   "t1_match": false
+  },
+  "ISMA": {
+   "bars": 126,
+   "entry": 19.18,
+   "far": 19.84,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 19.7408,
+   "res": [
+    19.84,
+    20.14,
+    21.49,
+    21.76,
+    22.2,
+    22.32
+   ],
+   "res0": 19.84,
+   "spec": 21.49,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    19.22,
+    18.91,
+    18.2
+   ],
+   "t1": 19.7408,
+   "t1_match": false
   },
   "ISMQ": {
-   "bars": 242,
+   "bars": 126,
    "entry": 6.39,
-   "far": 7.0,
+   "far": 7.17,
    "far_src": "resistance",
-   "last_bar": "2026-12-20",
-   "near": 6.907,
+   "last_bar": "2026-12-22",
+   "near": 7.1341,
    "res": [
-    7.0,
+    6.993,
     7.17,
     7.2,
     7.64,
     7.7,
     8.45
    ],
-   "res0": 7.0,
-   "spec": 7.17,
+   "res0": 6.993,
+   "spec": 7.64,
    "spec_src": "resistance",
+   "src": "card",
    "sup": [
     6.36,
     6.32,
-    5.98
+    6.18
    ],
-   "t1": 6.907,
+   "t1": 7.1341,
    "t1_match": false
   },
-  "MAAL": {
-   "bars": 242,
-   "entry": 5.84,
-   "far": 6.367,
+  "ISPH": {
+   "bars": 126,
+   "entry": 9.32,
+   "far": 10.19,
    "far_src": "resistance",
-   "last_bar": "2026-12-20",
-   "near": 6.28,
+   "last_bar": "2026-12-22",
+   "near": 10.139,
+   "res": [
+    10.19,
+    10.307,
+    10.49,
+    10.5,
+    10.7,
+    10.72
+   ],
+   "res0": 10.19,
+   "spec": 10.49,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    9.14,
+    9.04,
+    9.02
+   ],
+   "t1": 10.139,
+   "t1_match": false
+  },
+  "JUFO": {
+   "bars": 126,
+   "entry": 20.0,
+   "far": 22.1,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 21.9895,
+   "res": [
+    21.867,
+    22.1,
+    22.39,
+    22.7,
+    23.64,
+    24.17
+   ],
+   "res0": 21.867,
+   "spec": 22.7,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    19.54,
+    18.587
+   ],
+   "t1": 21.9895,
+   "t1_match": false
+  },
+  "KABO": {
+   "bars": 126,
+   "entry": 7.26,
+   "far": 7.99,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 7.3431,
+   "res": [
+    7.99,
+    8.22,
+    8.53,
+    8.9,
+    9.55,
+    9.65
+   ],
+   "res0": 7.99,
+   "spec": 8.22,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    7.97,
+    7.94,
+    7.75
+   ],
+   "t1": 7.3431,
+   "t1_match": false
+  },
+  "KWIN": {
+   "bars": 126,
+   "entry": 67.9,
+   "far": 70.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 69.65,
+   "res": [
+    67.9,
+    70.0,
+    70.99,
+    71.35,
+    71.6,
+    71.9
+   ],
+   "res0": 67.9,
+   "spec": 71.6,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    65.03,
+    65.0,
+    64.5
+   ],
+   "t1": 69.65,
+   "t1_match": false
+  },
+  "KZPC": {
+   "bars": 126,
+   "entry": 9.01,
+   "far": 11.96,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 11.9002,
+   "res": [
+    11.33,
+    11.96,
+    12.9,
+    13.39,
+    13.5,
+    13.52
+   ],
+   "res0": 11.33,
+   "spec": 12.9,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    8.85,
+    8.783,
+    8.51
+   ],
+   "t1": 11.9002,
+   "t1_match": false
+  },
+  "LCSW": {
+   "bars": 126,
+   "entry": 30.8,
+   "far": 33.89,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 33.7206,
+   "res": [
+    33.4,
+    33.89,
+    33.9,
+    34.0,
+    35.12,
+    35.6
+   ],
+   "res0": 33.4,
+   "spec": 35.12,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    31.61,
+    31.1,
+    30.41
+   ],
+   "t1": 33.7206,
+   "t1_match": false
+  },
+  "LUTS": {
+   "bars": 126,
+   "entry": 0.516,
+   "far": 0.584,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 0.5811,
+   "res": [
+    0.584,
+    0.606,
+    0.628,
+    0.687,
+    0.741,
+    0.767
+   ],
+   "res0": 0.584,
+   "spec": 0.606,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    0.505,
+    0.471,
+    0.446
+   ],
+   "t1": 0.5811,
+   "t1_match": true
+  },
+  "MAAL": {
+   "bars": 126,
+   "entry": 5.84,
+   "far": 6.28,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 6.2486,
    "res": [
     6.28,
-    6.367,
+    6.327,
     6.45,
     6.54,
     7.0,
     7.3
    ],
    "res0": 6.28,
-   "spec": 6.54,
+   "spec": 6.45,
    "spec_src": "resistance",
+   "src": "card",
    "sup": [
-    5.83,
+    5.7,
     5.66,
     5.487
    ],
-   "t1": 6.28,
-   "t1_match": true
+   "t1": 6.2486,
+   "t1_match": false
+  },
+  "MASR": {
+   "bars": 126,
+   "entry": 5.97,
+   "far": 6.597,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 6.3979,
+   "res": [
+    6.15,
+    6.597,
+    6.8,
+    6.89,
+    6.99,
+    7.11
+   ],
+   "res0": 6.15,
+   "spec": 6.8,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    6.0,
+    5.91,
+    5.85
+   ],
+   "t1": 6.3979,
+   "t1_match": false
+  },
+  "MBEG": {
+   "bars": 126,
+   "entry": 5.79,
+   "far": 6.08,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 6.0496,
+   "res": [
+    5.73,
+    6.08,
+    6.2,
+    6.78,
+    7.0,
+    7.17
+   ],
+   "res0": 5.73,
+   "spec": 6.78,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    5.51,
+    4.97,
+    4.95
+   ],
+   "t1": 6.0496,
+   "t1_match": false
   },
   "MBSC": {
-   "bars": 242,
-   "entry": 324.74,
-   "far": 353.977,
+   "bars": 126,
+   "entry": 309.98,
+   "far": 354.0,
    "far_src": "resistance",
-   "last_bar": "2026-12-20",
-   "near": 351.303,
+   "last_bar": "2026-12-22",
+   "near": 352.23,
    "res": [
-    353.977,
+    350.817,
     354.0,
     397.9,
     400.0,
     414.99,
     428.48
    ],
-   "res0": 353.977,
+   "res0": 350.817,
    "spec": 397.9,
    "spec_src": "resistance",
+   "src": "card",
    "sup": [
     317.21,
     315.0,
     295.55
    ],
-   "t1": 351.303,
+   "t1": 352.23,
    "t1_match": false
   },
-  "MIPH": {
-   "bars": 242,
-   "entry": 741.15,
-   "far": 784.093,
+  "MCQE": {
+   "bars": 126,
+   "entry": 165.19,
+   "far": 172.88,
    "far_src": "resistance",
-   "last_bar": "2026-12-20",
-   "near": 780.0,
+   "last_bar": "2026-12-22",
+   "near": 172.0156,
    "res": [
-    780.0,
-    784.093,
-    785.0,
-    794.99,
-    795.0,
-    796.99
+    172.88,
+    174.0,
+    179.257,
+    182.0,
+    183.4,
+    184.9
    ],
-   "res0": 780.0,
-   "spec": 799.99,
+   "res0": 172.88,
+   "spec": 179.257,
    "spec_src": "resistance",
+   "src": "card",
    "sup": [
-    739.69,
-    730.02,
-    730.0
+    160.03,
+    157.11,
+    155.887
    ],
-   "t1": 780.0,
+   "t1": 172.0156,
+   "t1_match": false
+  },
+  "MCRO": {
+   "bars": 126,
+   "entry": 1.19,
+   "far": 1.34,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1.3333,
+   "res": [
+    1.23,
+    1.24,
+    1.27,
+    1.28,
+    1.31,
+    1.317
+   ],
+   "res0": 1.23,
+   "spec": 1.37,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.17,
+    1.13,
+    1.097
+   ],
+   "t1": 1.3333,
+   "t1_match": false
+  },
+  "MENA": {
+   "bars": 126,
+   "entry": 6.1,
+   "far": 7.05,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 7.0147,
+   "res": [
+    6.51,
+    6.84,
+    6.953,
+    7.01,
+    7.05,
+    7.07
+   ],
+   "res0": 6.51,
+   "spec": 7.23,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    5.9,
+    5.82,
+    5.8
+   ],
+   "t1": 7.0147,
+   "t1_match": false
+  },
+  "MEPA": {
+   "bars": 126,
+   "entry": 1.23,
+   "far": 1.32,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1.3134,
+   "res": [
+    1.26,
+    1.32,
+    1.367,
+    1.42,
+    1.5,
+    1.6
+   ],
+   "res0": 1.26,
+   "spec": 1.367,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.21,
+    1.2,
+    1.19
+   ],
+   "t1": 1.3134,
+   "t1_match": false
+  },
+  "MFPC": {
+   "bars": 126,
+   "entry": 35.61,
+   "far": 37.88,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 37.1831,
+   "res": [
+    36.46,
+    37.88,
+    37.89,
+    38.8,
+    40.52,
+    41.0
+   ],
+   "res0": 36.46,
+   "spec": 38.8,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    35.15,
+    34.65,
+    34.22
+   ],
+   "t1": 37.1831,
+   "t1_match": false
+  },
+  "MFSC": {
+   "bars": 126,
+   "entry": 32.03,
+   "far": 35.2,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 35.024,
+   "res": [
+    34.993,
+    35.2,
+    35.8,
+    35.97,
+    38.0,
+    39.48
+   ],
+   "res0": 34.993,
+   "spec": 35.97,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    32.01,
+    31.9,
+    31.14
+   ],
+   "t1": 35.024,
    "t1_match": true
   },
-  "MTIE": {
-   "bars": 242,
-   "entry": 6.46,
-   "far": 7.037,
+  "MHOT": {
+   "bars": 126,
+   "entry": 15.14,
+   "far": 15.75,
    "far_src": "resistance",
-   "last_bar": "2026-12-20",
-   "near": 6.88,
+   "last_bar": "2026-12-22",
+   "near": 15.2235,
+   "res": [
+    15.75,
+    16.39,
+    16.7,
+    16.743,
+    16.75,
+    16.99
+   ],
+   "res0": 15.75,
+   "spec": 16.39,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    15.35,
+    15.08,
+    14.85
+   ],
+   "t1": 15.2235,
+   "t1_match": false
+  },
+  "MICH": {
+   "bars": 126,
+   "entry": 41.77,
+   "far": 41.98,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 41.7701,
+   "res": [
+    41.98,
+    43.24,
+    43.99,
+    45.6,
+    46.1,
+    47.05
+   ],
+   "res0": 41.98,
+   "spec": 43.24,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    40.5,
+    40.0,
+    39.5
+   ],
+   "t1": 41.7701,
+   "t1_match": false
+  },
+  "MILS": {
+   "bars": 126,
+   "entry": 127.25,
+   "far": 132.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 131.34,
+   "res": [
+    132.0,
+    136.97,
+    137.0,
+    139.613,
+    141.72,
+    141.8
+   ],
+   "res0": 132.0,
+   "spec": 136.97,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    127.2,
+    126.31,
+    124.0
+   ],
+   "t1": 131.34,
+   "t1_match": false
+  },
+  "MMAT": {
+   "bars": 126,
+   "entry": 5.2,
+   "far": 5.97,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 5.2834,
+   "res": [
+    5.97,
+    6.227
+   ],
+   "res0": 5.97,
+   "spec": 6.227,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    5.037,
+    5.0,
+    4.8
+   ],
+   "t1": 5.2834,
+   "t1_match": false
+  },
+  "MOED": {
+   "bars": 126,
+   "entry": 0.45,
+   "far": 0.485,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 0.4826,
+   "res": [
+    0.485,
+    0.49,
+    0.509,
+    0.525,
+    0.532,
+    0.539
+   ],
+   "res0": 0.485,
+   "spec": 0.509,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    0.45,
+    0.445,
+    0.435
+   ],
+   "t1": 0.4826,
+   "t1_match": true
+  },
+  "MOIL": {
+   "bars": 126,
+   "entry": 0.676,
+   "far": 0.68,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 0.6776,
+   "res": [
+    0.68,
+    0.681,
+    0.683,
+    0.685,
+    0.69,
+    0.691
+   ],
+   "res0": 0.68,
+   "spec": 0.694,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    0.67,
+    0.666,
+    0.665
+   ],
+   "t1": 0.6776,
+   "t1_match": true
+  },
+  "MOIN": {
+   "bars": 126,
+   "entry": 25.96,
+   "far": 29.28,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 29.1336,
+   "res": [
+    29.28,
+    30.783,
+    31.47,
+    33.2,
+    33.88,
+    35.5
+   ],
+   "res0": 29.28,
+   "spec": 30.783,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    24.89,
+    23.51,
+    23.25
+   ],
+   "t1": 29.1336,
+   "t1_match": false
+  },
+  "MOSC": {
+   "bars": 126,
+   "entry": 278.23,
+   "far": 286.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 284.57,
+   "res": [
+    283.5,
+    284.0,
+    286.0,
+    292.97,
+    293.0,
+    298.9
+   ],
+   "res0": 283.5,
+   "spec": 292.97,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    270.0,
+    268.5,
+    261.12
+   ],
+   "t1": 284.57,
+   "t1_match": true
+  },
+  "MPCI": {
+   "bars": 126,
+   "entry": 289.27,
+   "far": 326.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 324.37,
+   "res": [
+    326.0,
+    328.0,
+    332.31,
+    335.0,
+    339.0,
+    341.177
+   ],
+   "res0": 326.0,
+   "spec": 335.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    305.45,
+    294.2,
+    280.01
+   ],
+   "t1": 324.37,
+   "t1_match": false
+  },
+  "MPCO": {
+   "bars": 126,
+   "entry": 2.12,
+   "far": 2.28,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 2.2686,
+   "res": [
+    2.28,
+    2.3,
+    2.36,
+    2.37,
+    2.38,
+    2.56
+   ],
+   "res0": 2.28,
+   "spec": 2.36,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    2.18,
+    2.11,
+    2.07
+   ],
+   "t1": 2.2686,
+   "t1_match": false
+  },
+  "MTIE": {
+   "bars": 126,
+   "entry": 6.46,
+   "far": 6.88,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 6.8456,
    "res": [
     6.88,
-    7.037,
+    7.023,
     7.1,
     7.17,
     7.25,
     7.72
    ],
    "res0": 6.88,
-   "spec": 7.25,
+   "spec": 7.023,
    "spec_src": "resistance",
+   "src": "card",
    "sup": [
+    6.46,
     6.41,
-    6.25,
-    6.15
+    6.25
    ],
-   "t1": 6.88,
+   "t1": 6.8456,
+   "t1_match": false
+  },
+  "NAHO": {
+   "bars": 126,
+   "entry": 0.121,
+   "far": 0.127,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 0.1244,
+   "res": [
+    0.127,
+    0.128,
+    0.129,
+    0.131,
+    0.132,
+    0.133
+   ],
+   "res0": 0.127,
+   "spec": 0.131,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    0.124,
+    0.123,
+    0.122
+   ],
+   "t1": 0.1244,
+   "t1_match": true
+  },
+  "NCCW": {
+   "bars": 126,
+   "entry": 5.4,
+   "far": 5.5,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 5.4725,
+   "res": [
+    5.5,
+    5.74,
+    5.83,
+    5.833,
+    6.06,
+    6.23
+   ],
+   "res0": 5.5,
+   "spec": 5.74,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    5.3,
+    5.22,
+    5.21
+   ],
+   "t1": 5.4725,
+   "t1_match": false
+  },
+  "NHPS": {
+   "bars": 126,
+   "entry": 55.08,
+   "far": 63.88,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 63.5606,
+   "res": [
+    57.9,
+    58.4,
+    62.253,
+    63.88,
+    64.0,
+    65.88
+   ],
+   "res0": 57.9,
+   "spec": 65.88,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    55.36,
+    54.13,
+    53.38
+   ],
+   "t1": 63.5606,
+   "t1_match": false
+  },
+  "NINH": {
+   "bars": 126,
+   "entry": 13.32,
+   "far": 15.11,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 15.0344,
+   "res": [
+    15.11,
+    15.323,
+    15.77,
+    16.2,
+    18.5,
+    18.6
+   ],
+   "res0": 15.11,
+   "spec": 15.77,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    12.91,
+    12.36,
+    12.033
+   ],
+   "t1": 15.0344,
+   "t1_match": false
+  },
+  "NIPH": {
+   "bars": 126,
+   "entry": 216.0,
+   "far": 284.8,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 283.376,
+   "res": [
+    232.0,
+    242.0,
+    276.833,
+    284.8,
+    302.13,
+    305.4
+   ],
+   "res0": 232.0,
+   "spec": 302.13,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    210.0,
+    209.0,
+    205.0
+   ],
+   "t1": 283.376,
+   "t1_match": false
+  },
+  "OBRI": {
+   "bars": 126,
+   "entry": 21.25,
+   "far": 23.5,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 22.5666,
+   "res": [
+    23.5,
+    23.97,
+    24.423,
+    24.8,
+    26.2,
+    26.75
+   ],
+   "res0": 23.5,
+   "spec": 23.97,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    21.18,
+    21.0,
+    20.25
+   ],
+   "t1": 22.5666,
+   "t1_match": false
+  },
+  "OCDI": {
+   "bars": 126,
+   "entry": 23.06,
+   "far": 24.8,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 24.676,
+   "res": [
+    24.8,
+    25.387,
+    25.89,
+    26.0,
+    26.1,
+    26.64
+   ],
+   "res0": 24.8,
+   "spec": 25.387,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    22.98,
+    22.6,
+    22.2
+   ],
+   "t1": 24.676,
+   "t1_match": false
+  },
+  "OCPH": {
+   "bars": 126,
+   "entry": 178.8,
+   "far": 190.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 189.05,
+   "res": [
+    188.3,
+    190.0,
+    193.95,
+    195.0,
+    195.227,
+    220.0
+   ],
+   "res0": 188.3,
+   "spec": 193.95,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    170.0,
+    166.227,
+    163.01
+   ],
+   "t1": 189.05,
+   "t1_match": true
+  },
+  "ODIN": {
+   "bars": 126,
+   "entry": 1.99,
+   "far": 2.15,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 2.1393,
+   "res": [
+    2.03,
+    2.13,
+    2.15,
+    2.17,
+    2.2,
+    2.25
+   ],
+   "res0": 2.03,
+   "spec": 2.2,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.94,
+    1.91,
+    1.84
+   ],
+   "t1": 2.1393,
+   "t1_match": false
+  },
+  "OFH": {
+   "bars": 126,
+   "entry": 0.66,
+   "far": 0.722,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 0.7184,
+   "res": [
+    0.641,
+    0.722,
+    0.728,
+    0.732,
+    0.738,
+    0.744
+   ],
+   "res0": 0.641,
+   "spec": 0.738,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    0.623,
+    0.622,
+    0.616
+   ],
+   "t1": 0.7184,
+   "t1_match": false
+  },
+  "OIH": {
+   "bars": 126,
+   "entry": 1.47,
+   "far": 1.64,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1.6318,
+   "res": [
+    1.52,
+    1.58,
+    1.59,
+    1.627,
+    1.63,
+    1.64
+   ],
+   "res0": 1.52,
+   "spec": 1.74,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.5,
+    1.46,
+    1.43
+   ],
+   "t1": 1.6318,
+   "t1_match": false
+  },
+  "OLFI": {
+   "bars": 126,
+   "entry": 18.91,
+   "far": 19.94,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 19.8403,
+   "res": [
+    19.94,
+    20.0,
+    20.193,
+    20.7,
+    20.8,
+    20.95
+   ],
+   "res0": 19.94,
+   "spec": 20.7,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    18.8,
+    18.5,
+    18.17
+   ],
+   "t1": 19.8403,
+   "t1_match": false
+  },
+  "ORAS": {
+   "bars": 243,
+   "entry": 717.99,
+   "far": 929.99,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 829.3126,
+   "res": [
+    929.99
+   ],
+   "res0": 929.99,
+   "spec": null,
+   "spec_src": null,
+   "src": "card",
+   "sup": [
+    281.03,
+    71.05
+   ],
+   "t1": 829.3126,
+   "t1_match": false
+  },
+  "ORHD": {
+   "bars": 126,
+   "entry": 10.07,
+   "far": 10.69,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 10.6365,
+   "res": [
+    10.25,
+    10.69,
+    10.71,
+    11.107,
+    11.4,
+    11.41
+   ],
+   "res0": 10.25,
+   "spec": 11.107,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    10.09,
+    10.01,
+    9.7
+   ],
+   "t1": 10.6365,
+   "t1_match": false
+  },
+  "ORWE": {
+   "bars": 126,
+   "entry": 22.9,
+   "far": 24.893,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 24.8054,
+   "res": [
+    23.22,
+    23.24,
+    23.47,
+    23.65,
+    24.893,
+    24.93
+   ],
+   "res0": 23.22,
+   "spec": 25.4,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    22.62,
+    22.55,
+    22.42
+   ],
+   "t1": 24.8054,
+   "t1_match": false
+  },
+  "PHAR": {
+   "bars": 126,
+   "entry": 94.69,
+   "far": 104.85,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 104.3257,
+   "res": [
+    97.9,
+    102.313,
+    104.85,
+    105.0,
+    106.88,
+    113.97
+   ],
+   "res0": 97.9,
+   "spec": 113.97,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    92.5,
+    92.11,
+    90.2
+   ],
+   "t1": 104.3257,
+   "t1_match": false
+  },
+  "PHDC": {
+   "bars": 126,
+   "entry": 11.16,
+   "far": 11.68,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 11.6216,
+   "res": [
+    11.29,
+    11.68,
+    11.693,
+    11.7,
+    11.83,
+    12.24
+   ],
+   "res0": 11.29,
+   "spec": 12.24,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    11.03,
+    11.0,
+    10.93
+   ],
+   "t1": 11.6216,
+   "t1_match": false
+  },
+  "PHTV": {
+   "bars": 126,
+   "entry": 337.98,
+   "far": 343.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 341.285,
+   "res": [
+    337.98,
+    340.0,
+    343.0,
+    344.97,
+    349.0,
+    355.0
+   ],
+   "res0": 337.98,
+   "spec": 355.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    332.0,
+    330.0,
+    325.01
+   ],
+   "t1": 341.285,
+   "t1_match": false
+  },
+  "POUL": {
+   "bars": 126,
+   "entry": 6.1,
+   "far": 7.22,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 7.1839,
+   "res": [
+    6.917,
+    7.22,
+    10.2,
+    10.29,
+    10.4,
+    10.6
+   ],
+   "res0": 6.917,
+   "spec": 10.2,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    5.91,
+    5.597
+   ],
+   "t1": 7.1839,
+   "t1_match": false
+  },
+  "PRCL": {
+   "bars": 126,
+   "entry": 17.53,
+   "far": 18.65,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 18.5567,
+   "res": [
+    18.0,
+    18.65,
+    19.08,
+    19.7,
+    19.88,
+    22.4
+   ],
+   "res0": 18.0,
+   "spec": 19.08,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    16.78,
+    16.65,
+    16.52
+   ],
+   "t1": 18.5567,
+   "t1_match": false
+  },
+  "PRDC": {
+   "bars": 126,
+   "entry": 6.29,
+   "far": 6.52,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 6.378,
+   "res": [
+    6.52,
+    6.79,
+    6.967,
+    7.0,
+    7.2,
+    7.55
+   ],
+   "res0": 6.52,
+   "spec": 6.79,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    6.33,
+    6.25,
+    6.2
+   ],
+   "t1": 6.378,
+   "t1_match": false
+  },
+  "PRMH": {
+   "bars": 126,
+   "entry": 2.02,
+   "far": 2.15,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 2.1393,
+   "res": [
+    2.08,
+    2.15,
+    2.19,
+    2.4,
+    2.44,
+    2.64
+   ],
+   "res0": 2.08,
+   "spec": 2.4,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    2.04,
+    2.03,
+    1.99
+   ],
+   "t1": 2.1393,
+   "t1_match": false
+  },
+  "RACC": {
+   "bars": 126,
+   "entry": 7.84,
+   "far": 8.39,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 8.3481,
+   "res": [
+    8.18,
+    8.39,
+    8.4,
+    8.52,
+    8.55,
+    8.7
+   ],
+   "res0": 8.18,
+   "spec": 8.7,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    8.0,
+    7.93,
+    7.52
+   ],
+   "t1": 8.3481,
+   "t1_match": false
+  },
+  "RAYA": {
+   "bars": 126,
+   "entry": 5.65,
+   "far": 6.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 5.97,
+   "res": [
+    6.0,
+    6.05,
+    6.19,
+    6.33,
+    6.54,
+    6.57
+   ],
+   "res0": 6.0,
+   "spec": 6.19,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    5.72,
+    5.7,
+    5.6
+   ],
+   "t1": 5.97,
+   "t1_match": false
+  },
+  "RMDA": {
+   "bars": 126,
+   "entry": 4.86,
+   "far": 5.23,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 5.2039,
+   "res": [
+    5.04,
+    5.15,
+    5.23,
+    5.27,
+    5.3,
+    5.33
+   ],
+   "res0": 5.04,
+   "spec": 5.35,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    4.86,
+    4.83,
+    4.81
+   ],
+   "t1": 5.2039,
+   "t1_match": false
+  },
+  "ROTO": {
+   "bars": 126,
+   "entry": 30.53,
+   "far": 30.91,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 30.7554,
+   "res": [
+    30.91,
+    32.01,
+    33.527,
+    34.7,
+    35.8,
+    36.8
+   ],
+   "res0": 30.91,
+   "spec": 32.01,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    29.8,
+    29.52,
+    28.7
+   ],
+   "t1": 30.7554,
+   "t1_match": false
+  },
+  "RREI": {
+   "bars": 126,
+   "entry": 2.54,
+   "far": 2.71,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 2.6965,
+   "res": [
+    2.71,
+    2.77,
+    2.867,
+    2.93,
+    3.06,
+    3.4
+   ],
+   "res0": 2.71,
+   "spec": 2.77,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    2.41,
+    2.26,
+    2.197
+   ],
+   "t1": 2.6965,
+   "t1_match": false
+  },
+  "SAUD": {
+   "bars": 126,
+   "entry": 23.0,
+   "far": 23.95,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 23.88,
+   "res": [
+    23.05,
+    23.7,
+    23.95,
+    23.98,
+    24.0,
+    24.3
+   ],
+   "res0": 23.05,
+   "spec": 24.533,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    22.85,
+    22.7,
+    22.5
+   ],
+   "t1": 23.88,
+   "t1_match": false
+  },
+  "SCEM": {
+   "bars": 126,
+   "entry": 84.4,
+   "far": 89.9,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 89.4505,
+   "res": [
+    87.99,
+    88.45,
+    89.9,
+    91.0,
+    95.5,
+    96.0
+   ],
+   "res0": 87.99,
+   "spec": 95.5,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    80.5,
+    78.0,
+    76.75
+   ],
+   "t1": 89.4505,
+   "t1_match": false
+  },
+  "SCFM": {
+   "bars": 126,
+   "entry": 187.23,
+   "far": 226.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 224.87,
+   "res": [
+    198.8,
+    214.11,
+    220.0,
+    226.0,
+    234.0,
+    238.0
+   ],
+   "res0": 198.8,
+   "spec": 234.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    173.03,
+    163.54,
+    153.02
+   ],
+   "t1": 224.87,
+   "t1_match": false
+  },
+  "SCTS": {
+   "bars": 126,
+   "entry": 478.45,
+   "far": 478.99,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 476.5951,
+   "res": [
+    478.99,
+    544.0,
+    545.923,
+    547.9,
+    555.0,
+    563.0
+   ],
+   "res0": 478.99,
+   "spec": 544.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    475.0,
+    471.01,
+    470.1
+   ],
+   "t1": 476.5951,
+   "t1_match": false
+  },
+  "SDTI": {
+   "bars": 126,
+   "entry": 86.61,
+   "far": 87.85,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 87.4107,
+   "res": [
+    87.85,
+    87.98,
+    89.0,
+    89.98,
+    90.85,
+    90.99
+   ],
+   "res0": 87.85,
+   "spec": 89.98,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    84.01,
+    82.95,
+    82.8
+   ],
+   "t1": 87.4107,
+   "t1_match": false
+  },
+  "SEIG": {
+   "bars": 126,
+   "entry": 205.15,
+   "far": 225.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 223.875,
+   "res": [
+    225.0,
+    228.89,
+    231.89,
+    231.99,
+    235.0,
+    237.0
+   ],
+   "res0": 225.0,
+   "spec": 231.89,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    200.0,
+    195.05,
+    192.51
+   ],
+   "t1": 223.875,
+   "t1_match": false
+  },
+  "SIPC": {
+   "bars": 126,
+   "entry": 4.26,
+   "far": 4.74,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 4.7163,
+   "res": [
+    4.29,
+    4.42,
+    4.74,
+    4.77,
+    4.903,
+    4.96
+   ],
+   "res0": 4.29,
+   "spec": 4.903,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    4.22,
+    4.2,
+    4.1
+   ],
+   "t1": 4.7163,
+   "t1_match": false
+  },
+  "SKPC": {
+   "bars": 126,
+   "entry": 14.6,
+   "far": 14.91,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 14.8354,
+   "res": [
+    14.91,
+    15.07,
+    15.15,
+    15.17,
+    15.31,
+    15.45
+   ],
+   "res0": 14.91,
+   "spec": 15.31,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    14.4,
+    14.32,
+    14.29
+   ],
+   "t1": 14.8354,
+   "t1_match": false
+  },
+  "SMFR": {
+   "bars": 126,
+   "entry": 208.04,
+   "far": 232.927,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 231.835,
+   "res": [
+    209.99,
+    232.927,
+    233.0,
+    234.9,
+    235.0,
+    241.0
+   ],
+   "res0": 209.99,
+   "spec": 241.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    206.0,
+    205.01,
+    202.0
+   ],
+   "t1": 231.835,
+   "t1_match": false
+  },
+  "SPIN": {
+   "bars": 126,
+   "entry": 14.18,
+   "far": 14.77,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 14.4275,
+   "res": [
+    14.77,
+    14.8,
+    14.9,
+    14.97,
+    14.99,
+    15.28
+   ],
+   "res0": 14.77,
+   "spec": 15.28,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    14.57,
+    14.0,
+    13.88
+   ],
+   "t1": 14.4275,
+   "t1_match": false
+  },
+  "SPMD": {
+   "bars": 126,
+   "entry": 0.313,
+   "far": 0.328,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 0.3264,
+   "res": [
+    0.319,
+    0.328,
+    0.331,
+    0.335,
+    0.34,
+    0.367
+   ],
+   "res0": 0.319,
+   "spec": 0.335,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    0.301,
+    0.3,
+    0.291
+   ],
+   "t1": 0.3264,
+   "t1_match": true
+  },
+  "SUGR": {
+   "bars": 126,
+   "entry": 52.8,
+   "far": 57.9,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 55.6205,
+   "res": [
+    57.9,
+    58.5,
+    60.047,
+    61.5,
+    62.0,
+    64.4
+   ],
+   "res0": 57.9,
+   "spec": 60.047,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    56.05,
+    55.06,
+    53.0
+   ],
+   "t1": 55.6205,
+   "t1_match": false
+  },
+  "SVCE": {
+   "bars": 126,
+   "entry": 8.35,
+   "far": 8.75,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 8.7361,
+   "res": [
+    8.75,
+    8.78,
+    9.117,
+    9.15,
+    9.21,
+    9.47
+   ],
+   "res0": 8.75,
+   "spec": 9.117,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    8.41,
+    8.4,
+    8.05
+   ],
+   "t1": 8.7361,
+   "t1_match": true
+  },
+  "SWDY": {
+   "bars": 126,
+   "entry": 112.76,
+   "far": 115.5,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 115.022,
+   "res": [
+    114.1,
+    114.5,
+    115.5,
+    115.6,
+    118.99,
+    119.207
+   ],
+   "res0": 114.1,
+   "spec": 118.99,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    106.5,
+    106.0,
+    104.647
+   ],
+   "t1": 115.022,
+   "t1_match": false
+  },
+  "TALM": {
+   "bars": 126,
+   "entry": 18.93,
+   "far": 20.01,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 19.91,
+   "res": [
+    19.59,
+    20.01,
+    20.41,
+    20.49,
+    20.587,
+    20.74
+   ],
+   "res0": 19.59,
+   "spec": 20.49,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    19.19,
+    19.15,
+    18.86
+   ],
+   "t1": 19.91,
+   "t1_match": false
+  },
+  "TMGH": {
+   "bars": 126,
+   "entry": 84.5,
+   "far": 86.48,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 86.0476,
+   "res": [
+    84.5,
+    86.48,
+    89.0,
+    89.59,
+    91.54,
+    91.72
+   ],
+   "res0": 84.5,
+   "spec": 89.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    81.25,
+    81.22,
+    80.01
+   ],
+   "t1": 86.0476,
+   "t1_match": false
+  },
+  "UEFM": {
+   "bars": 126,
+   "entry": 461.28,
+   "far": 474.68,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 472.3066,
+   "res": [
+    468.09,
+    474.68,
+    474.99,
+    478.0,
+    481.52,
+    499.0
+   ],
+   "res0": 468.09,
+   "spec": 499.0,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    422.11,
+    422.0,
+    407.57
+   ],
+   "t1": 472.3066,
+   "t1_match": false
+  },
+  "UEGC": {
+   "bars": 126,
+   "entry": 1.36,
+   "far": 1.46,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 1.4527,
+   "res": [
+    1.46,
+    1.47,
+    1.48,
+    1.51,
+    1.513,
+    1.59
+   ],
+   "res0": 1.46,
+   "spec": 1.51,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    1.4,
+    1.38,
+    1.37
+   ],
+   "t1": 1.4527,
+   "t1_match": true
+  },
+  "UNIP": {
+   "bars": 126,
+   "entry": 0.3,
+   "far": 0.325,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 0.3234,
+   "res": [
+    0.312,
+    0.325,
+    0.33,
+    0.334,
+    0.335,
+    0.338
+   ],
+   "res0": 0.312,
+   "spec": 0.334,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    0.307,
+    0.296,
+    0.291
+   ],
+   "t1": 0.3234,
+   "t1_match": false
+  },
+  "UNIT": {
+   "bars": 126,
+   "entry": 16.5,
+   "far": 16.91,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 16.706,
+   "res": [
+    16.91,
+    17.5,
+    17.67,
+    18.2,
+    18.23,
+    18.623
+   ],
+   "res0": 16.91,
+   "spec": 17.5,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    16.66,
+    16.41,
+    16.21
+   ],
+   "t1": 16.706,
+   "t1_match": false
+  },
+  "WCDF": {
+   "bars": 126,
+   "entry": 495.2,
+   "far": 500.0,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 499.4801,
+   "res": [
+    500.0,
+    501.99,
+    514.98,
+    527.893,
+    529.97,
+    538.99
+   ],
+   "res0": 500.0,
+   "spec": 514.98,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    495.0,
+    493.0,
+    491.01
+   ],
+   "t1": 499.4801,
    "t1_match": true
   },
   "WKOL": {
-   "bars": 242,
+   "bars": 126,
    "entry": 160.97,
-   "far": 174.56,
+   "far": 173.633,
    "far_src": "resistance",
-   "last_bar": "2026-12-20",
-   "near": 171.0,
+   "last_bar": "2026-12-22",
+   "near": 170.145,
    "res": [
-    171.0,
-    174.56,
+    173.633,
     178.0,
     193.0,
     194.85,
-    293.98
+    304.0,
+    309.43
    ],
-   "res0": 171.0,
-   "spec": 193.0,
+   "res0": 173.633,
+   "spec": 178.0,
    "spec_src": "resistance",
+   "src": "card",
    "sup": [
-    160.06,
-    150.82,
+    154.26,
+    149.893,
     145.333
    ],
-   "t1": 171.0,
-   "t1_match": true
+   "t1": 170.145,
+   "t1_match": false
+  },
+  "ZEOT": {
+   "bars": 126,
+   "entry": 12.69,
+   "far": 13.64,
+   "far_src": "resistance",
+   "last_bar": "2026-12-22",
+   "near": 13.134,
+   "res": [
+    13.64,
+    13.74,
+    13.77,
+    13.98,
+    14.233,
+    14.5
+   ],
+   "res0": 13.64,
+   "spec": 13.98,
+   "spec_src": "resistance",
+   "src": "card",
+   "sup": [
+    13.03,
+    12.8,
+    12.26
+   ],
+   "t1": 13.134,
+   "t1_match": false
   },
   "ZMID": {
-   "bars": 242,
+   "bars": 126,
    "entry": 6.2,
-   "far": 6.88,
+   "far": 7.02,
    "far_src": "resistance",
-   "last_bar": "2026-12-20",
-   "near": 6.69,
+   "last_bar": "2026-12-22",
+   "near": 6.9849,
    "res": [
     6.42,
     6.69,
-    6.88,
+    6.847,
     6.96,
     7.02,
     7.07
    ],
    "res0": 6.42,
-   "spec": 7.02,
+   "spec": 7.2,
    "spec_src": "resistance",
+   "src": "card",
    "sup": [
-    6.19,
     6.01,
-    5.91
+    5.91,
+    5.9
    ],
-   "t1": 6.69,
+   "t1": 6.9849,
    "t1_match": false
   }
  },
