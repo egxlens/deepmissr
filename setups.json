@@ -32,14 +32,14 @@
   "KASABF": "RuntimeError: no chart result",
   "KORA": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/KORA.CA?range=1y&interval=1d (HTTP 429)",
   "KRDI": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/KRDI.CA?range=1y&interval=1d (HTTP 429)",
-  "MLIC": "RuntimeError: no chart result",
+  "MLIC": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/MLIC.CA?range=1y&interval=1d (HTTP 429)",
   "NAPR": "RuntimeError: no chart result",
   "NARE": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/NARE.CA?range=1y&interval=1d (HTTP 429)",
   "PHGC": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/PHGC.CA?range=1y&interval=1d (HTTP 429)",
   "QNBE": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/QNBE.CA?range=1y&interval=1d (HTTP 429)",
   "RUBX_r2": "RuntimeError: no chart result",
   "TANM": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/TANM.CA?range=1y&interval=1d (HTTP 429)",
-  "TAQA": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/TAQA.CA?range=1y&interval=1d (HTTP 429)",
+  "TAQA": "RuntimeError: no chart result",
   "TWSA": "RuntimeError: no chart result",
   "TYCN": "RuntimeError: no chart result",
   "UBEE": "RuntimeError: no chart result",
@@ -47,7 +47,7 @@
   "VLMR": "RuntimeError: no chart result",
   "VLMRA": "RuntimeError: no chart result"
  },
- "generated": "2026-12-21T15:11:59Z",
+ "generated": "2026-12-22T14:53:43Z",
  "lists": {
   "confirmed": [],
   "sniper": [
