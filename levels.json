@@ -25,10 +25,10 @@
   "TAQA": "RuntimeError: no chart result",
   "TYCN": "RuntimeError: no chart result",
   "UBEE": "RuntimeError: no chart result",
-  "VALU": "RuntimeError: no chart result",
-  "VLMRA": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/VLMRA.CA?range=1y&interval=1d (HTTP 429)"
+  "VALU": "RuntimeError: failed https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/VALU.CA?range=1y&interval=1d (HTTP 429)",
+  "VLMRA": "RuntimeError: no chart result"
  },
- "generated": "2026-12-22T20:35:09Z",
+ "generated": "2026-12-22T21:42:46Z",
  "method": "swing highs 2/2 over 126 sessions + 21-session classic pivot; far = next resistance above t1; spec = first resistance at least 2% above far, else the 1y high, else none",
  "session": "2026-12-22",
  "source": "yahoo chart SYM.CA 1y daily, last bar replaced by the exchange snapshot row",
