@@ -1488,15 +1488,26 @@ function viewStock(sym){
   }
   h += '</div>';
 
-  // The speculation range the engine publishes for this session, when it has one.
+  // The accumulation zone the scan publishes for this session, when it has one:
+  // ZONES.z[sym] is [zone floor, zone top, session close]. The floor is the lowest
+  // low of the last 30 sessions; the top is the lower of the 20-session average
+  // close and the floor +3%. The third number is the close, not a target.
   var z = (S.snap && S.snap.ZONES && S.snap.ZONES.z) ? S.snap.ZONES.z[sym] : null;
   var zDate = (S.snap && S.snap.ZONES && S.snap.ZONES.date) || sessionInfo().date;
-  h += '<div class="block"><h3>نطاق المضاربة</h3>';
-  if(z && z.length >= 3){
-    h += '<div class="grid">' + kv('الحد الأدنى', '<span class="n">'+px(z[0])+'</span>') + kv('الحد الأعلى', '<span class="n">'+px(z[2])+'</span>') + '</div>'
-      + '<p class="note">نطاق جلسة '+esc(arDate(zDate))+'، والحد الأوسط '+px(z[1])+'.</p>';
+  var zClose = (S.snap && S.snap.EGX_SNAPSHOT_PRICES && S.snap.EGX_SNAPSHOT_PRICES[sym]) ? S.snap.EGX_SNAPSHOT_PRICES[sym].closePrice : null;
+  h += '<div class="block"><h3>منطقة التجميع</h3>';
+  if(z && z.length >= 2){
+    var zlo = +z[0], zhi = +z[1], zpos = '';
+    if(zClose != null && zhi > zlo){
+      if(zClose > zhi) zpos = 'فوق المنطقة بـ<span class="n">'+nf((zClose/zhi-1)*100,1)+'%</span>';
+      else if(zClose < zlo) zpos = 'تحت المنطقة بـ<span class="n">'+nf((1-zClose/zlo)*100,1)+'%</span>';
+      else zpos = 'جوّه المنطقة';
+    }
+    h += '<div class="grid">' + kv('الحد الأدنى', '<span class="n">'+px(zlo)+'</span>') + kv('الحد الأعلى', '<span class="n">'+px(zhi)+'</span>') + '</div>'
+      + (zpos? '<div class="grid" style="margin-top:12px">'+kv('مكان السعر', zpos)+'</div>' : '')
+      + '<p class="note">منطقة تجميع محسوبة من آخر 30 جلسة: الحد الأدنى هو أقل قاع فيهم، والحد الأعلى هو الأقل بين متوسط إغلاق 20 جلسة والقاع <span class="n">+3%</span>. دي منطقة شراء محسوبة، مش توقع لمدى الجلسة الجاية. نطاق جلسة '+esc(arDate(zDate))+' وإغلاقها '+px(zClose)+'.</p>';
   } else {
-    h += '<p class="note">مفيش نطاق مضاربة النهاردة — السهم مش في قايمة النطاقات لجلسة '+esc(arDate(zDate))+'.</p>';
+    h += '<p class="note">مفيش منطقة تجميع محسوبة النهاردة — السهم مش في قايمة النطاقات لجلسة '+esc(arDate(zDate))+'.</p>';
   }
   h += '</div>';
 
