@@ -66,6 +66,25 @@
   /* At high browser zoom or on a very narrow screen the header wraps instead
      of pushing the page sideways. */
   @media (max-width:260px){ .mark{font-size:13px; letter-spacing:.08em} .pill{font-size:10px} .topin{padding:0 8px; gap:6px} }
+  /* Search: one box over the whole market, code or Arabic name. */
+  .searchrow{max-width:600px; margin:0 auto; padding:8px 14px 0; position:relative}
+  .qwrap{display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:12px; padding:0 10px; height:40px}
+  .qwrap:focus-within{border-color:rgba(243,195,78,.55); background:rgba(255,255,255,.07)}
+  .qwrap .qi{color:var(--dim); font-size:14px; line-height:1}
+  #q{flex:1 1 auto; min-width:0; background:none; border:0; outline:none; color:var(--txt); font:inherit; font-size:14px; padding:0}
+  #q::placeholder{color:var(--dim)}
+  .qres{position:absolute; inset-inline:14px; top:52px; z-index:30; background:#0C1A2E; border:1px solid rgba(255,255,255,.16); border-radius:14px; box-shadow:0 22px 48px rgba(0,0,0,.75); overflow:hidden; display:none}
+  .qres.on{display:block}
+  .qrow{display:flex; align-items:center; gap:9px; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.07); background:#0C1A2E}
+  .qrow:hover{background:#122341}
+  .qrow:last-child{border-bottom:0}
+  .qrow .qc{font-weight:900; letter-spacing:.04em; font-size:13.5px; direction:ltr; min-width:52px}
+  .qrow .qn{flex:1 1 auto; min-width:0; font-size:12.5px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .qrow .qp{font-size:12.5px; color:var(--txt); font-variant-numeric:tabular-nums; white-space:nowrap; text-align:left}
+  .qrow .qs{font-size:9.5px; padding:2px 6px; border-radius:99px; border:1px solid rgba(47,217,140,.45); color:var(--up); white-space:nowrap}
+  .qrow .qs.no{border-color:rgba(255,107,107,.45); color:var(--down)}
+  .qempty{padding:12px; font-size:12.5px; color:var(--dim)}
+  .qhit{background:rgba(243,195,78,.10)}
   .mark{font-weight:900; letter-spacing:.14em; font-size:16.5px; color:#fff; direction:ltr}
   .mark b{color:var(--amber)}
   /* The product name in Arabic sits beside the wordmark, with what the page is
@@ -285,6 +304,10 @@
     </div>
     <div class="tag" id="sesstag"></div>
   </div>
+  <div class="searchrow">
+    <div class="qwrap"><span class="qi">⌕</span><input id="q" type="search" inputmode="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="دوّر على سهم: كود أو اسم" aria-label="بحث عن سهم"></div>
+    <div class="qres" id="qres" role="listbox"></div>
+  </div>
 </header>
 <main class="wrap" id="app">
   <div class="skel"></div><div class="skel"></div><div class="skel"></div>
@@ -452,6 +475,81 @@ function inSharia(sym){ if(!S.sharia || !S.sharia.list) return null;
   for(var i=0;i<S.sharia.list.length;i++){ if(S.sharia.list[i].s===sym) return true; } return false; }
 function findPick(sym){ var ps=(S.snap&&S.snap.SNIPER_PICKS)||[]; for(var i=0;i<ps.length;i++){ if(ps[i].sym===sym && !ps[i].alias) return ps[i]; } return null; }
 function findTouch(sym){ var t=(S.snap&&S.snap.TOUCH&&S.snap.TOUCH.t)||null; return t?t[sym]:null; }
+
+/* ---------- search over the whole market ---------- */
+function normAr(t){
+  return String(t||"")
+    .replace(/[\u064B-\u0652\u0640]/g,"")     // diacritics and tatweel
+    .replace(/[\u0623\u0625\u0622]/g,"\u0627") // alef forms
+    .replace(/\u0649/g,"\u064A")               // alef maqsura
+    .replace(/\u0629/g,"\u0647");              // taa marbuta
+}
+var SEARCH_INDEX = null;
+function searchIndex(){
+  if(SEARCH_INDEX && SEARCH_INDEX.snapRef === S.snap) return SEARCH_INDEX;
+  var rows = (S.snap && S.snap.EGX_SNAPSHOT_PRICES) || {}, out = [];
+  var en = {};
+  [].concat((S.snap&&S.snap.SNIPER_PICKS)||[], (S.snap&&S.snap.SNIPER_INV)||[]).forEach(function(p){
+    if(p && p.sym && p.name) en[p.sym] = p.name;
+  });
+  Object.keys(rows).forEach(function(sym){
+    var r = rows[sym] || {};
+    out.push({sym:sym, ar:r.nameA||"", en:en[sym]||"", nAr:normAr(r.nameA||""), nEn:String(en[sym]||"").toLowerCase()});
+  });
+  out.sort(function(a,b){ return a.sym < b.sym ? -1 : 1; });
+  SEARCH_INDEX = {snapRef:S.snap, rows:out};
+  return SEARCH_INDEX;
+}
+function searchRun(q){
+  var t = String(q||"").trim();
+  if(t.length < 1) return [];
+  var up = t.toUpperCase(), ar = normAr(t), low = t.toLowerCase(), idx = searchIndex().rows, hits = [];
+  idx.forEach(function(r){
+    var score = 0;
+    if(r.sym === up) score = 100;
+    else if(r.sym.indexOf(up) === 0) score = 80;
+    else if(r.nAr.indexOf(ar) === 0) score = 70;
+    else if(r.sym.indexOf(up) > 0) score = 50;
+    else if(ar && r.nAr.indexOf(ar) > 0) score = 40;
+    else if(r.nEn && r.nEn.indexOf(low) === 0) score = 30;
+    else if(r.nEn && r.nEn.indexOf(low) > 0) score = 20;
+    if(score) hits.push({r:r, score:score});
+  });
+  hits.sort(function(a,b){ return b.score - a.score || (a.r.sym < b.r.sym ? -1 : 1); });
+  return hits.slice(0, 8).map(function(h){ return h.r; });
+}
+function searchRender(){
+  var box = document.getElementById("qres"), inp = document.getElementById("q");
+  if(!box || !inp) return;
+  var q = inp.value, hits = searchRun(q);
+  if(!String(q||"").trim()){ box.className = "qres"; box.innerHTML = ""; return; }
+  if(!hits.length){ box.className = "qres on"; box.innerHTML = '<div class="qempty">مفيش سهم بالكود أو الاسم ده.</div>'; return; }
+  box.className = "qres on";
+  box.innerHTML = hits.map(function(r){
+    var row = (S.snap.EGX_SNAPSHOT_PRICES||{})[r.sym] || {};
+    var ch = (row.closePrice && row.prevClose) ? (row.closePrice - row.prevClose) / row.prevClose * 100 : null;
+    return '<a class="qrow" href="#/s/'+esc(r.sym)+'" data-q="'+esc(r.sym)+'">'
+      + '<span class="qc">'+esc(r.sym)+'</span>'
+      + '<span class="qn">'+esc(r.ar)+'</span>'
+      + '<span class="qp">'+px(row.closePrice)+(ch===null?'' : ' <span class="'+cls(ch)+'">'+pct(ch)+'</span>')+'</span>'
+      + (function(){ var sh = inSharia(r.sym); return sh===null ? '' : '<span class="qs'+(sh?'':' no')+'">'+(sh?'شريعة':'مش شرعي')+'</span>'; })()
+      + '</a>';
+  }).join("");
+}
+function searchWire(){
+  var inp = document.getElementById("q");
+  if(!inp || inp.getAttribute("data-wired")) return;
+  inp.setAttribute("data-wired","1");
+  inp.addEventListener("input", searchRender);
+  inp.addEventListener("focus", function(){ if(inp.value) searchRender(); });
+  document.addEventListener("click", function(ev){
+    var a = ev.target.closest ? ev.target.closest(".qrow") : null;
+    if(a){ inp.value = ""; var box = document.getElementById("qres"); if(box){ box.className="qres"; box.innerHTML=""; } return; }
+    if(!ev.target.closest || !ev.target.closest(".searchrow")){
+      var box2 = document.getElementById("qres"); if(box2){ box2.className="qres"; }
+    }
+  }, true);
+}
 
 /* ---------- shared bits ---------- */
 function sessionPill(){
@@ -1390,6 +1488,18 @@ function viewStock(sym){
   }
   h += '</div>';
 
+  // The speculation range the engine publishes for this session, when it has one.
+  var z = (S.snap && S.snap.ZONES && S.snap.ZONES.z) ? S.snap.ZONES.z[sym] : null;
+  var zDate = (S.snap && S.snap.ZONES && S.snap.ZONES.date) || sessionInfo().date;
+  h += '<div class="block"><h3>نطاق المضاربة</h3>';
+  if(z && z.length >= 3){
+    h += '<div class="grid">' + kv('الحد الأدنى', '<span class="n">'+px(z[0])+'</span>') + kv('الحد الأعلى', '<span class="n">'+px(z[2])+'</span>') + '</div>'
+      + '<p class="note">نطاق جلسة '+esc(arDate(zDate))+'، والحد الأوسط '+px(z[1])+'.</p>';
+  } else {
+    h += '<p class="note">مفيش نطاق مضاربة النهاردة — السهم مش في قايمة النطاقات لجلسة '+esc(arDate(zDate))+'.</p>';
+  }
+  h += '</div>';
+
   var RL = ruleLevels(sym), L = RL || levels(pick);
   h += '<div class="block"><h3>المستويات</h3>'
     + lvRow('وقف', L.stop, 'stop', 'أدنى 5 جلسات − 0.3 × متوسط المدى')
@@ -1595,6 +1705,7 @@ function render(){
     title = 'ديب مصر — محو أمية المتداولين';
   }
   if(document.title !== title) document.title = title;
+  searchWire();
   window.scrollTo(0,0);
   var ch = document.querySelector(".chart[data-sym]");
   if(ch){ setTimeout(function(){ drawChart(ch); }, 0); }
