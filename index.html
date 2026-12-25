@@ -324,13 +324,13 @@
 
 /* ---------- feed ---------- */
 var FEED = "https://egxlens.github.io/app/";
-var FILES = ["snap.json","movers_today.json","live.json","drop.json","hits.json","sharia.json","engine.json","levels.json","setups.json"];
-var S = {ready:false, failed:false, snap:null, movers:null, live:null, drop:null, hits:null, sharia:null, engine:null, levels:null, setups:null};
+var FILES = ["snap.json","movers_today.json","live.json","drop.json","hits.json","sharia.json","engine.json","levels.json","setups.json","zonestats.json"];
+var S = {ready:false, failed:false, snap:null, movers:null, live:null, drop:null, hits:null, sharia:null, engine:null, levels:null, setups:null, zonestats:null};
 var filter = "all";
 var logMore = false;
 
 function getJSON(name){
-  var url = ((name==="levels.json"||name==="setups.json") ? "" : FEED) + name + "?v=" + Date.now();
+  var url = ((name==="levels.json"||name==="setups.json"||name==="zonestats.json") ? "" : FEED) + name + "?v=" + Date.now();
   var ctl = ("AbortController" in window) ? new AbortController() : null;
   var t = ctl ? setTimeout(function(){ctl.abort();}, 12000) : null;
   return fetch(url, ctl ? {signal: ctl.signal, cache:"no-store"} : {cache:"no-store"})
@@ -354,6 +354,7 @@ function loadAll(){
       else if(f==="engine.json") S.engine=j;
       else if(f==="levels.json") S.levels=j;
       else if(f==="setups.json") S.setups=j;
+      else if(f==="zonestats.json") S.zonestats=j;
     });
     S.ready = !!(S.snap && S.snap.SNIPER_PICKS);
     S.failed = !S.ready;
@@ -1488,26 +1489,43 @@ function viewStock(sym){
   }
   h += '</div>';
 
-  // The accumulation zone the scan publishes for this session, when it has one:
-  // ZONES.z[sym] is [zone floor, zone top, session close]. The floor is the lowest
-  // low of the last 30 sessions; the top is the lower of the 20-session average
-  // close and the floor +3%. The third number is the close, not a target.
+  // Safe speculation zone: the accumulation zone as a buy area, the level that voids it, the
+  // first resistance above it, and how often this stock actually reaches the zone.
+  // ZONES.z[sym] is [zone floor, zone top, session close]; the floor is the lowest low of the
+  // last 30 sessions and the top is the lower of the 20-session average close and floor +3%.
   var z = (S.snap && S.snap.ZONES && S.snap.ZONES.z) ? S.snap.ZONES.z[sym] : null;
   var zDate = (S.snap && S.snap.ZONES && S.snap.ZONES.date) || sessionInfo().date;
-  var zClose = (S.snap && S.snap.EGX_SNAPSHOT_PRICES && S.snap.EGX_SNAPSHOT_PRICES[sym]) ? S.snap.EGX_SNAPSHOT_PRICES[sym].closePrice : null;
-  h += '<div class="block"><h3>منطقة التجميع</h3>';
+  var zRow = priceRow(sym);
+  var zClose = zRow ? zRow.closePrice : null;
+  var zs = (S.zonestats && S.zonestats.symbols) ? S.zonestats.symbols[sym] : null;
+  h += '<div class="block"><h3>منطقة المضاربة الآمنة</h3>';
   if(z && z.length >= 2){
-    var zlo = +z[0], zhi = +z[1], zpos = '';
+    var zlo = +z[0], zhi = +z[1];
+    var RZ = ruleLevels(sym) || levels(pick);
+    var above = [RZ.near, RZ.far, RZ.spec].filter(function(v){ return v != null && v > zhi; });
+    var firstRes = above.length ? Math.min.apply(null, above) : null;
+    var inval = zs ? zlo - 0.3 * zs.ra : null;
+    var zpos = '';
     if(zClose != null && zhi > zlo){
-      if(zClose > zhi) zpos = 'فوق المنطقة بـ<span class="n">'+nf((zClose/zhi-1)*100,1)+'%</span>';
-      else if(zClose < zlo) zpos = 'تحت المنطقة بـ<span class="n">'+nf((1-zClose/zlo)*100,1)+'%</span>';
+      if(zClose > zhi) zpos = 'فوق المنطقة بـ<span class="n">'+nf((zClose/zhi-1)*100,1)+'%</span> — استنى';
+      else if(zClose < zlo) zpos = 'تحت المنطقة بـ<span class="n">'+nf((1-zClose/zlo)*100,1)+'%</span> — استنى';
       else zpos = 'جوّه المنطقة';
     }
-    h += '<div class="grid">' + kv('الحد الأدنى', '<span class="n">'+px(zlo)+'</span>') + kv('الحد الأعلى', '<span class="n">'+px(zhi)+'</span>') + '</div>'
-      + (zpos? '<div class="grid" style="margin-top:12px">'+kv('مكان السعر', zpos)+'</div>' : '')
-      + '<p class="note">منطقة تجميع محسوبة من آخر 30 جلسة: الحد الأدنى هو أقل قاع فيهم، والحد الأعلى هو الأقل بين متوسط إغلاق 20 جلسة والقاع <span class="n">+3%</span>. دي منطقة شراء محسوبة، مش توقع لمدى الجلسة الجاية. محسوبة من إغلاق جلسة '+esc(arDate(zDate))+' ('+px(zClose)+') وتشتغل بيه في الجلسة اللي بعدها.</p>';
+    h += '<div class="grid">'
+      + kv('اشتري من', '<span class="n">'+px(zlo)+'</span>')
+      + kv('لحد', '<span class="n">'+px(zhi)+'</span>')
+      + kv('بيع لو نزل تحت', inval != null ? '<span class="n">'+px(inval)+'</span>' : '—')
+      + kv('الهدف الأول', firstRes != null ? '<span class="n">'+px(firstRes)+'</span>' : 'مفيش مقاومة فوق السقف')
+      + '</div>'
+      + (zpos ? '<div class="grid" style="margin-top:12px">'+kv('مكان السعر', zpos)+'</div>' : '')
+      + (zs ? '<div class="grid" style="margin-top:12px">'
+              + kv('احتمال لمس منطقة الشراء', '<span class="n">'+nf(zs.pf,1)+'%</span>')
+              + kv('المدى اليومي', '<span class="n">'+nf(zs.rp,1)+'%</span>')
+            + '</div>' : '')
+      + '<p class="note">منطقة الشراء محسوبة من آخر 30 جلسة، وآخر جلسة فيها أرقام هي '+esc(arDate(zDate))
+      + (zs ? ' · '+zs.n+' جلسة مقيسة' : '') + ' · مش توصية.</p>';
   } else {
-    h += '<p class="note">مفيش منطقة تجميع محسوبة النهاردة — السهم مش في قايمة النطاقات المحسوبة من جلسة '+esc(arDate(zDate))+'.</p>';
+    h += '<p class="note">مفيش منطقة محسوبة النهاردة — السهم مش في قايمة النطاقات المحسوبة من جلسة '+esc(arDate(zDate))+'.</p>';
   }
   h += '</div>';
 
