@@ -1,10 +1,11 @@
 name: intraday-5m
-# One poll of the exchange market-watch feed every five minutes through the session.
-# The script itself decides whether the market is open (Sunday to Thursday, 10:00-14:40 Cairo)
-# and does nothing outside it, so this cron can stay fixed all year across the DST change.
+# One job per session that polls the exchange market-watch feed every five minutes until the close.
+# A five-minute cron on this repo does not fire reliably, so this fires once before the open and
+# keeps itself alive: the script decides whether the market is open (Sunday to Thursday,
+# 10:00-14:40 Cairo) and does nothing outside it, so an early start costs nothing.
 on:
   schedule:
-    - cron: '*/5 7-12 * * 0-4'
+    - cron: '55 6 * * 0-4'
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,23 +15,26 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Record one poll
-        run: python tools/intraday_record.py
-      - name: Commit when the feed moved
+      - name: Poll through the session
         run: |
           git config user.name "DEEPMISSR"
           git config user.email "deepmissr@users.noreply.github.com"
-          git add intraday
-          if git diff --cached --quiet; then echo "no new points"; exit 0; fi
-          git commit -m "intraday: $(date -u +%Y-%m-%dT%H:%MZ)"
-          for i in 1 2 3; do
-            git pull --rebase --quiet origin main && git push && exit 0
-            sleep 5
+          for i in $(seq 1 69); do
+            python tools/intraday_record.py || echo "poll failed, continuing"
+            if [ -n "$(git status --porcelain intraday)" ]; then
+              git add intraday
+              git commit -q -m "intraday: $(date -u +%Y-%m-%dT%H:%MZ)" || true
+              for t in 1 2 3; do
+                git pull --rebase --quiet origin main && git push --quiet && break
+                sleep 5
+              done
+            fi
+            sleep 300
           done
-          echo "push failed after 3 tries"; exit 1
+          echo "session loop finished"
