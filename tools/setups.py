@@ -215,11 +215,20 @@ def main():
     symbols, confirmed, waiting, watch, sniper = {}, [], [], [], []
     for sym in syms:
         raw = bars.get(sym)
-        if not raw:
-            continue
         row = prices.get(sym, {})
+        if not raw:
+            # no exception was raised, so nothing else records why this symbol is absent
+            errors.setdefault(sym, 'مفيش شموع للسهم في المصدر')
+            continue
         s, e = analyse(sym, raw, row, session, row.get('nameA') or '', row.get('sectorA') or '')
         if not e:
+            # analyse refuses a series shorter than 46 sessions; write that down instead of
+            # dropping the symbol with no trace, so the site can say why it has no levels
+            try:
+                n = len(clean(raw, row, session))
+            except Exception:
+                n = 0
+            errors[sym] = 'تاريخ السهم قصير — %d جلسة والحد الأدنى 46' % n
             continue
         symbols[sym] = e
         clean_bars = clean(raw, row, session)[-126:]
