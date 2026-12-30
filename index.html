@@ -1514,7 +1514,7 @@ function viewStock(sym){
     h += '<div class="grid">'
       + kv('اشتري من', '<span class="n">'+px(zlo)+'</span>')
       + kv('لحد', '<span class="n">'+px(zhi)+'</span>')
-      + kv('بيع لو نزل تحت', inval != null ? '<span class="n">'+px(inval)+'</span>' : '—')
+      + kv('بيع لو نزل تحت', inval != null ? '<span class="n">'+px(inval)+'</span>' : 'مش محسوبة — مفيش تاريخ كفاية')
       + kv('الهدف الأول', firstRes != null ? '<span class="n">'+px(firstRes)+'</span>' : 'مفيش مقاومة فوق السقف')
       + '</div>'
       + (zpos ? '<div class="grid" style="margin-top:12px">'+kv('مكان السعر', zpos)+'</div>' : '')
@@ -1531,16 +1531,29 @@ function viewStock(sym){
 
   var RL = ruleLevels(sym), L = RL || levels(pick);
   h += '<div class="block"><h3>المستويات</h3>'
-    + lvRow('وقف', L.stop, 'stop', 'أدنى 5 جلسات − 0.3 × متوسط المدى')
-    + lvRow('هدف قريب', L.near, 'near', 'أقرب مقاومة فوق السهم')
-    + lvRow('هدف بعيد', L.far, 'far', 'المقاومة اللي بعدها')
-    + lvRow('هدف مضاربي', L.spec, 'spec', 'أول مقاومة أعرض من البعيد بـ2٪ على الأقل')
+    + lvRow('وقف', L.stop, 'stop', 'أدنى 5 جلسات − 0.3 × متوسط المدى', false, 'مش محسوب')
+    + lvRow('هدف قريب', L.near, 'near', 'أقرب مقاومة فوق السهم', false, 'مش محسوب')
+    + lvRow('هدف بعيد', L.far, 'far', 'المقاومة اللي بعدها', false, 'مش محسوب')
+    + lvRow('هدف مضاربي', L.spec, 'spec', 'أول مقاومة أعرض من البعيد بـ2٪ على الأقل', false, 'مش محسوب')
     + (pick? '<div class="grid" style="margin-top:12px">'+kv('دخول المحرك', px(pick.entry))+kv('وقف المحرك', px(pick.stop))+kv('هدف المحرك', px(pick.t1))+kv('مكسب/مخاطرة', nf(pick.rr,2))+'</div>' : '')
-    + '<p class="note">الأهداف مرتبطة بمستويات المقاومة؛ الوقف المحسوب مستقل عن الدعم. اللي مش موجود بيتكتب «مش في بيانات الجلسة» بدل ما يتحسب بالتقدير. مش توصية.</p>'
+    + '<p class="note">' + (levelGapReason(sym) ? 'المستويات مش محسوبة: '+esc(levelGapReason(sym))+'. ' : '')
+    + 'الأهداف مرتبطة بمستويات المقاومة؛ الوقف المحسوب مستقل عن الدعم. اللي مش موجود بيتكتب «مش محسوب» بدل ما يتحسب بالتقدير. مش توصية.</p>'
     + '</div>';
   return h;
 }
 function kv(k,v){ return '<div class="kv"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div></div>'; }
+// Why a symbol has no levels, in the words the pipeline recorded for it. A stock that is
+// missing from the lists is a fact a reader can argue with; a silent gap is not.
+function levelGapReason(sym){
+  var se = (S.setups && S.setups.errors) || {}, le = (S.levels && S.levels.errors) || {};
+  var raw = se[sym] || le[sym] || '';
+  if(!raw) return '';
+  if(raw.indexOf('تاريخ') === 0) return raw;
+  if(/no chart result/i.test(raw)) return 'مفيش شارت للسهم في المصدر';
+  if(/jina|HTTP|429/i.test(raw)) return 'مصدر الشموع رفض الطلب';
+  if(raw.indexOf('مفيش شموع') === 0) return raw;
+  return 'مفيش شموع كفاية للسهم في المصدر';
+}
 function lvRow(label, val, kind, hint, calc, missingTxt){
   var missing = (val===null || val===undefined);
   return '<div class="lrow '+kind+(missing?' na':'')+(calc?' calc':'')+'">'
