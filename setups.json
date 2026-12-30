@@ -28,7 +28,6 @@
   "GPIM": "HTTPError: HTTP Error 401: Unauthorized",
   "GPPL": "تاريخ السهم قصير — 21 جلسة والحد الأدنى 46",
   "GTEX": "HTTPError: HTTP Error 401: Unauthorized",
-  "GTWL": "HTTPError: HTTP Error 401: Unauthorized",
   "GTWLR1": "HTTPError: HTTP Error 401: Unauthorized",
   "GTWL_r1": "HTTPError: HTTP Error 401: Unauthorized",
   "HALN": "HTTPError: HTTP Error 401: Unauthorized",
@@ -52,7 +51,7 @@
   "VLMR": "HTTPError: HTTP Error 401: Unauthorized",
   "VLMRA": "HTTPError: HTTP Error 401: Unauthorized"
  },
- "generated": "2026-12-30T20:55:59Z",
+ "generated": "2026-12-30T22:32:21Z",
  "lists": {
   "confirmed": [],
   "sniper": [
@@ -2468,6 +2467,31 @@
    "st": "none",
    "stop": 219.868,
    "t": "sup",
+   "vr": null
+  },
+  "GTWL": {
+   "bd": null,
+   "bp": null,
+   "c": 39.38,
+   "cd": null,
+   "d": "2026-12-30",
+   "far": 102.99,
+   "h": 40.24,
+   "l": 39.3,
+   "lvl": null,
+   "n": "جولدن تكس للاصواف",
+   "near": 44.88,
+   "o": 39.91,
+   "ok": false,
+   "r": 44.88,
+   "rd": 13.97,
+   "s": 38.05,
+   "sd": 3.38,
+   "sec": "منسوجات و سلع معمرة",
+   "spec": 108.0,
+   "st": "none",
+   "stop": 37.254,
+   "t": null,
    "vr": null
   },
   "HDBK": {
@@ -4921,6 +4945,6 @@
    "vr": null
   }
  },
- "universe": 191,
+ "universe": 192,
  "v": 1
 }
